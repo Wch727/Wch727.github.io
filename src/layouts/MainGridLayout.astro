@@ -61,7 +61,93 @@ const mainPanelTop = siteConfig.banner.enable
                   src={banner || siteConfig.banner.src} position={siteConfig.banner.position}
     >
     </ImageWrapper>
+    {home && <sky-album>
+      <div class="sky-choices" role="group" aria-label={english ? 'Choose a landscape' : '切换风景'}>
+        <button type="button" data-auto aria-pressed="true">{english ? 'Local time' : '随时间'}</button>
+        {[
+          ['after-rain', '雨后晴空', 'After rain'],
+          ['essay-garden', '庭园听雨', 'Garden rain'],
+          ['essay-meeting', '暮色街道', 'Dusk'],
+          ['essay-platform', '樱花月台', 'Platform'],
+          ['song-scenes/aimer-polaris', '星夜航海', 'Polaris'],
+        ].map(([file, zh, en]) => (
+          <button type="button" aria-pressed="false" data-src={`/assets/${file}.webp`}>{english ? en : zh}</button>
+        ))}
+      </div>
+    </sky-album>}
 </div>}
+
+<script>
+  if (!customElements.get('sky-album')) {
+    customElements.define('sky-album', class extends HTMLElement {
+      timer?: number;
+      disconnectedCallback() {
+        window.clearInterval(this.timer);
+      }
+      connectedCallback() {
+        const image = this.parentElement?.querySelector<HTMLImageElement>('#banner img');
+        if (!image) return;
+        const originalAlt = image.dataset.initialAlt ?? image.alt;
+        image.dataset.initialAlt = originalAlt;
+        const buttons = this.querySelectorAll('button');
+        const scenes = Array.from(this.querySelectorAll<HTMLButtonElement>('button[data-src]'));
+        const auto = this.querySelector<HTMLButtonElement>('[data-auto]')!;
+        const timedScene = () => {
+          const hour = new Date().getHours();
+          if (hour < 5 || hour >= 20) return scenes[4];
+          if (hour < 8) return scenes[1];
+          if (hour < 16) return scenes[0];
+          if (hour < 18) return scenes[3];
+          return scenes[2];
+        };
+        let mode = auto;
+        try {
+          mode = scenes.find(item => item.dataset.src === sessionStorage.getItem('home-sky')) ?? auto;
+        } catch { /* Storage is optional. */ }
+        let selection = 0;
+        const show = () => {
+            const scene = mode === auto ? timedScene() : mode;
+            const request = ++selection;
+            const markScene = () => {
+              buttons.forEach(item => {
+                item.setAttribute('aria-pressed', String(item === mode));
+                item.toggleAttribute('data-current', item === scene);
+              });
+            };
+            if (image.getAttribute('src') === scene.dataset.src) {
+              markScene();
+              return;
+            }
+            const next = new Image();
+            next.onload = () => {
+              if (request !== selection || !this.isConnected) return;
+              image.src = scene.dataset.src!;
+              image.alt = scene === scenes[0] ? originalAlt : scene.innerText;
+              markScene();
+              if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                image.animate([{opacity: .55}, {opacity: 1}], {duration: 450});
+              }
+            };
+            next.src = scene.dataset.src!;
+        };
+        buttons.forEach(button => {
+          button.onclick = () => {
+            mode = button;
+            try {
+              if (mode === auto) sessionStorage.removeItem('home-sky');
+              else sessionStorage.setItem('home-sky', mode.dataset.src!);
+            } catch { /* Keep manual selection for this page. */ }
+            show();
+          };
+        });
+        show();
+        this.timer = window.setInterval(() => {
+          if (mode === auto) show();
+        }, 60000);
+      }
+    });
+  }
+</script>
 
 <!-- Main content -->
 <div id="main-panel" class="absolute w-full z-30 pointer-events-none" style={`top: ${mainPanelTop}`}>

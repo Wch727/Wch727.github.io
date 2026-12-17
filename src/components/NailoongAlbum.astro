@@ -1,0 +1,64 @@
+---
+const {english}=Astro.props
+const base='https://www.nailoong.com/_ipx/q_85/img/'
+const photos=[
+ ['news/news_20260930','前海石公园','Qianhai Stone Park'],
+ ['news/news_20261012','深圳地铁','Shenzhen Metro'],
+ ['news/news_20260811','东莞漫博会','Dongguan'],
+ ['news/news_2026_0630','昆明','Kunming'],
+ ['products/series1_card_1','奶龙去哪玩儿','Road trip'],
+ ['products/series1_card_3','不想长大','Never grow up']
+]
+---
+<nailoong-album>
+ <header>
+   <div><small>NAILOONG　 /　 01.22</small>
+   <h1>{english?'Nailoong out and about':'今天在哪儿碰见奶龙？'}</h1>
+   <p>{english?'Pick a photo below for the cover.':'点下面的小照片，挑一张当封面。'}</p></div>
+   <figure><img src={base+photos[0][0]+".png"} referrerpolicy="no-referrer" alt={english?"Nailoong":"奶龙"} /><figcaption aria-live="polite">{photos[0][english?2:1]}</figcaption></figure>
+ </header>
+ <section>
+ {photos.map(([path,cn,en],index)=><button type="button" aria-pressed={index===0}>
+   <img src={base+path+'.png'} alt="" referrerpolicy="no-referrer"/><span>{english?en:cn}</span>
+ </button>)}
+ </section>
+ <nav><a href="https://www.nailoong.com/news/">{english?'Outings':'活动照片'} ↗</a><a href="https://www.nailoong.com/products/">{english?'Plush collection':'玩偶系列'} ↗</a></nav>
+</nailoong-album>
+<script>
+class NailoongAlbum extends HTMLElement{
+ connectedCallback(){
+  const cover=this.querySelector('figure img') as HTMLImageElement
+  cover.onerror=()=>{cover.onerror=null;cover.src='/assets/nailoong-mascot.webp'}
+  const caption=this.querySelector('figcaption')!
+  const buttons=this.querySelectorAll('button')
+  buttons.forEach(b=>{
+    const img=b.querySelector('img')!
+    img.onerror=()=>{b.hidden=true}
+    if(img.complete&&!img.naturalWidth)b.hidden=true
+    b.onclick=()=>{
+      cover.src=img.src
+      caption.textContent=b.textContent
+      buttons.forEach(other=>other.setAttribute('aria-pressed',String(other===b)))
+    }
+  })
+ }
+}
+if(!customElements.get('nailoong-album'))customElements.define('nailoong-album',NailoongAlbum)
+</script>
+<style>
+nailoong-album{display:block;background:#fff9e7;color:#593c24;padding:6%;background-image:radial-gradient(#dec99480 1px,transparent 1px);background-size:18px 18px}
+header{display:grid;grid-template-columns:1fr 44%;align-items:center;gap:6%;margin-bottom:8%}
+small{font:600 12px sans-serif;letter-spacing:.19em}
+h1{font:500 clamp(30px,4vw,56px)/1.35 'LXGW WenKai Screen',serif;margin:16px 0;text-wrap:balance}
+p,nav{font:15px/1.8 'Noto Sans SC',sans-serif}
+figure,button{position:relative;background:white;box-shadow:0 6px 15px #81542122;padding:5% 5% 2%;text-align:center}
+figure{transform:rotate(3deg)}
+figure::before{content:'';position:absolute;top:-10px;left:33%;width:34%;height:24px;background:#ffc447aa;transform:rotate(-8deg)}
+img{width:100%;aspect-ratio:1.4;object-fit:contain;background:#fff4cf}
+figcaption,span{font:18px/2.2 'LXGW WenKai Screen',serif}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+button[aria-pressed=true]{outline:3px solid #eaa52c}
+button:hover{box-shadow:0 5px 14px #81542155}
+nav{display:flex;gap:24px;margin-top:28px}
+@media(max-width:650px){header{grid-template-columns:1fr;gap:26px}figure{width:83%;margin:auto}section{grid-template-columns:repeat(2,1fr);gap:12px}span{font-size:15px}}
+</style>

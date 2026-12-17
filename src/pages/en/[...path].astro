@@ -64,8 +64,8 @@ const monthLabel = new Intl.DateTimeFormat("en", { month: "long", year: "numeric
 const dateLabel = (date: Date, monthOnly: boolean) =>
 	monthOnly ? monthLabel.format(date) : formatDateToYYYYMMDD(date);
 const friends = [
-	{ name: "Nevertheless", url: "https://nevertheless.eu.cc/", preview: "friend-nevertheless.webp",
-		description: "Notes on studying, thinking, and small things from everyday life." },
+	{ name: "Nevertheless", url: "https://nevertheless.eu.cc/", preview: "nevertheless-shore.webp",
+		description: "Read the latest notes, draw a fortune, or send a cherry blossom postcard." },
 	{ name: "Yaozhi Ye", url: "https://yeyaozhi.eu.cc/", preview: "friend-yeyaozhi.webp",
 		description: "Mathematics and intelligence, ink and landscapes." },
 	{ name: "Yutong's Site", url: "https://www.lyt0112.com/", avatar: "https://www.lyt0112.com/favicon/favicon.svg",
@@ -118,7 +118,7 @@ const friends = [
           <a href={friend.url} rel="noopener noreferrer" target="_blank">
             {friend.avatar
               ? <div class="english-friend-avatar"><img src={friend.avatar} alt="" width="80" height="80" loading="lazy" /></div>
-              : <img src={`/assets/${friend.preview}`} alt={`Preview of ${friend.name}’s site`} width="1280" height="800" loading="lazy" />}
+              : <img src={`/assets/${friend.preview}`} alt={`Cover for ${friend.name}’s site`} width="1280" height="800" loading="lazy" />}
             <div><h2>{friend.name} ↗</h2><p>{friend.description}</p></div>
           </a>
         ))}

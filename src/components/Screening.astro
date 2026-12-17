@@ -1,0 +1,81 @@
+---
+import {media} from './film-media'
+import {favorites} from '../data/favorites'
+import {workTitlesEn} from '../data/favorite-titles-en'
+const {work,english=false}=Astro.props as {work:typeof favorites[number];english:boolean}
+const {slug}=work
+const {images,quote,source,song,spotify,youtube}=media[slug]
+const name=english?workTitlesEn[slug]:work.title
+const pet=slug==='nailoong'
+---
+<still-gallery class:list={{pet}}>
+  <div class="screen">
+    <img src={images[0]} alt={name} referrerpolicy="no-referrer" data-backup={work.cover}/>
+    {pet && <button class="pat" aria-label={english?'Pat Nailoong':'摸摸奶龙'}><span aria-live="polite" data-lines={english?'Pat me!|Did you bring snacks?|Five more minutes…|One more hug!':'摸摸我！|带好吃的了吗？|再睡五分钟嘛…|再抱一下！'}>{english?'Pat me!':'摸摸我！'}</span></button>}
+  </div>
+  <div class="strip">
+    {images.map((src,i)=><button aria-pressed={i===0} aria-label={name+' '+(i+1)}><img src={src} referrerpolicy="no-referrer" alt=""/></button>)}
+  </div>
+  <a href={source} target="_blank" rel="noopener">{pet?(english?'Nailoong album':'奶龙相册'):(english?'Official gallery':'官方图集')} ↗</a>
+  {quote && <blockquote lang="ja">{quote}</blockquote>}
+  {slug==='garden' && <p>{english?'Yukino runs down the stairs in bare feet. In the garden, every meeting depended on rain. This time she goes after him.':'雪野连鞋都没穿就追下了楼。之前两个人想见面，总得等一场雨。这次她自己跑了出去。'}</p>}
+  {song && <div id="score">
+    <a href={spotify?'https://open.spotify.com/track/'+spotify:'https://www.youtube.com/watch?v='+youtube}>{song} ↗</a>
+    <iframe loading="lazy" title={song} src={spotify?'https://open.spotify.com/embed/track/'+spotify+'?theme=0':'https://www.youtube-nocookie.com/embed/'+youtube} allow="encrypted-media; fullscreen; picture-in-picture" class:list={{video:youtube}}></iframe>
+  </div>}
+</still-gallery>
+<script>
+class StillGallery extends HTMLElement {
+ connectedCallback(){
+  const large=this.querySelector('img')!
+  const buttons=[...this.querySelectorAll<HTMLButtonElement>('.strip button')]
+  const show=(i:number)=>{
+   large.src=buttons[i].querySelector('img')!.src
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+  }
+  const fallback=()=>{if(large.getAttribute('src')!==large.dataset.backup)large.src=large.dataset.backup!}
+  large.onerror=fallback
+  if(large.complete&&!large.naturalWidth)fallback()
+  buttons.forEach((b,i)=>{
+   b.onclick=()=>show(i)
+   const img=b.querySelector('img')!
+   img.onerror=()=>{b.hidden=true}
+   if(img.complete&&!img.naturalWidth)b.hidden=true
+  })
+  const pat=this.querySelector<HTMLButtonElement>('.pat')
+  if(pat){
+   let count=0
+   pat.onclick=()=>{
+    const bubble=pat.querySelector('span')!
+    const lines=bubble.dataset.lines!.split('|')
+    bubble.textContent=lines[++count%lines.length]
+    const available=buttons.filter(b=>!b.hidden)
+    if(available.length)available[count%available.length].click()
+   }
+  }
+ }
+}
+if(!customElements.get('still-gallery'))customElements.define('still-gallery',StillGallery)
+</script>
+<style>
+still-gallery{display:block;width:min(90%,880px);margin:auto;color:inherit}
+.screen{position:relative;background:#111626;aspect-ratio:16/9}
+img{width:100%;height:100%;object-fit:contain}
+.screen img{position:absolute;inset:0}
+.strip{display:flex;gap:5px;margin:9px 0;overflow:auto}
+.strip button{flex:1 0 68px;aspect-ratio:16/10;opacity:.67}
+.strip img{object-fit:cover}
+.strip button:hover,.strip button[aria-pressed=true]{opacity:1;box-shadow:0 3px #cb6378}
+a{font:14px/2 'Instrument Sans',sans-serif;color:var(--accent)}
+blockquote{margin:36px auto 24px;text-align:center;font:400 clamp(19px,2vw,26px)/2 'Yu Mincho','Noto Serif SC',serif;letter-spacing:.08em;text-wrap:balance}
+p{max-width:32em;margin:auto}
+#score{margin:28px auto 0;max-width:620px;scroll-margin-top:95px}
+iframe{width:100%;height:85px;border:0;margin-top:8px}
+.video{aspect-ratio:16/9;height:auto}
+.pet .screen{background:#fff3cb}
+.pat{position:absolute;inset:0;cursor:pointer}
+.pat span{position:absolute;right:6%;top:10%;background:white;color:#78430f;padding:6px 16px;border-radius:22px 22px 22px 0}
+.pet .strip{display:grid;grid-template-columns:repeat(4,1fr)}
+.pet .strip button{aspect-ratio:1;background:#fff3cb;opacity:1}
+.pet .strip img{object-fit:contain}
+</style>

@@ -1,0 +1,33 @@
+---
+import {favorites} from '../data/favorites'
+import {workTitlesEn} from '../data/favorite-titles-en'
+import {workDetails} from '../data/work-details'
+const {english=false}=Astro.props
+---
+<header>
+ <div><small>WANGLES　 /　 CINÉMATHÈQUE</small>
+ <h1>{english?'Favorites':'喜欢的作品'}</h1></div>
+ <a href="#music">{english?'Music':'去听歌'} ↓</a>
+</header>
+<section>
+ {favorites.map(work=><a href={(english?'/en':'')+work.href}>
+  <img src={work.cover} alt="" />
+  <h2>{english?workTitlesEn[work.slug]:work.title}</h2>
+  <span>{workDetails[work.slug].year}　{work.originalTitle}</span>
+ </a>)}
+</section>
+<style>
+:global(body:has(.favorites-journal) #banner-wrapper),:global(#main-grid:has(.favorites-journal) #sidebar){display:none}
+:global(#main-grid:has(.favorites-journal) main){grid-column:1/-1}
+:global(.enable-banner #main-panel:has(.favorites-journal)){padding-top:0}
+header{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}
+small,span,header a{font:13px/1.6 'Instrument Sans',sans-serif;color:var(--journal-muted)}
+h1,h2{font:400 clamp(32px,4vw,56px)/1.4 'EB Garamond','Noto Serif SC',serif}
+section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 2.7%;padding-bottom:48px}
+img{width:100%;aspect-ratio: .705;object-fit:contain;background:#1723320a;box-shadow:0 8px 16px #1723321c;transition:transform .3s}
+a:is(:hover,:focus-visible) img{transform:translateY(-6px)}
+h2{font-size:clamp(18px,1.6vw,24px);margin-top:16px}
+span{display:block;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:760px){section{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6%}small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){img{transition:none}}
+</style>

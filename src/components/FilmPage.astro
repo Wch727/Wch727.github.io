@@ -1,0 +1,93 @@
+---
+import { favorites } from '../data/favorites';
+import { workDetails } from '../data/work-details';
+import { workReviews } from '../data/work-reviews';
+import { filmNotesEn } from '../data/favorite-reading-en';
+
+import NailoongAlbum from './NailoongAlbum.astro';
+import Screening from './Screening.astro';
+import {media} from './film-media';
+import { workTitlesEn } from '../data/favorite-titles-en';
+interface Props { work: typeof favorites[number]; english?: boolean }
+const { work, english = false } = Astro.props;
+const first = work.slug === 'your-name';
+const next = favorites[(favorites.findIndex(f=>f.slug===work.slug)+1)%favorites.length];
+const prefix = english ? '/en' : '';
+const detail = workDetails[work.slug];
+const notes = filmNotesEn[work.slug];
+const review = workReviews[work.slug];
+const story = english ? notes.synopsis : detail.paragraphs;
+---
+<article class="twilight" data-pagefind-body>
+  {work.slug==="nailoong" ? <><NailoongAlbum english={english}/><nav><a href={prefix+"/favorites/"}>← {english?"Favorites":"喜欢的作品"}</a></nav></> : <>
+  <header>
+    <small>{[detail.year,english ? notes.creator : detail.creator].filter(Boolean).join('　·　')}</small>
+    <h1>{work.originalTitle || work.title}</h1>
+    <p>{english ? workTitlesEn[work.slug] : work.originalTitle && work.title}</p>
+  </header>
+  <Screening work={work} english={english} />
+  <nav>
+    <a href={prefix + '/favorites/'}>← {english ? 'Favorites' : '喜欢的作品'}</a>
+    {media[work.slug].song ? <a href="#score">{english ? 'Soundtrack' : '电影原声'} ↓</a> : <a href="#review">{english ? "Review" : "观后短评"} ↓</a>}
+  </nav>
+  <section class="opening">
+    <a href={work.cover} target="_blank" rel="noopener" data-no-swup>
+      <img src={work.cover} alt={english ? workTitlesEn[work.slug] : work.title} width="600" height="858" />
+    </a>
+    <div>
+      <h2>{english ? 'The story' : first ? '故事从一场梦开始' : '剧情介绍'}</h2>
+      <p>{story[0]}</p>
+      {story.length > 1 && <details>
+        <summary>{english ? 'Read the full story (spoilers)' : '展开完整剧情（含结局）'}</summary>
+        {story.slice(1).map(line => <p>{line}</p>)}
+      </details>}
+    </div>
+  </section>
+  <section class="reflection" id="review">
+    <h2>{english ? notes.reviewTitle : review.headline}</h2>
+    {(english ? notes.review : review.paragraphs).map(line => <p>{line}</p>)}
+    {first && <a href={prefix + '/posts/rain-and-cherry-blossoms/'}>{english ? 'Silent Rain, Falling Blossoms' : '读随笔《雨落无声，樱逝无痕》'} ↗</a>}
+  </section>
+
+  </>}
+  <footer>
+    <a href={detail.official}>{english ? 'Official site' : '作品官网'} ↗</a>
+    <a href={work.source}>{english ? 'Poster source' : '海报来源'} ↗</a>
+    <a href={prefix + next.href} lang={next.originalTitle ? "ja" : "zh"}>{next.originalTitle || next.title} →</a>
+  </footer>
+</article>
+
+<style>
+  :global(body:has(.twilight) #banner-wrapper),
+  :global(#main-grid:has(.twilight) #sidebar) { display:none; }
+  :global(#main-grid:has(.twilight) main) { grid-column:1/-1; }
+  :global(.enable-banner #main-panel:has(.twilight)) { padding-top:0; }
+  .twilight { --accent:#985062; background:var(--card-bg); color:#303957; font:400 17px/2 'EB Garamond','Noto Serif SC',serif; }
+  :global(.dark) .twilight { color:#e2e6fa; --accent:#f3b0ba; }
+  :global(body:has(.twilight) :is(#nailoong-companion,#mascot-restore)) { display:none!important; }
+  header{text-align:center;padding:34px 5% 26px}
+  header small{font-size:14px;color:var(--accent)}
+  header h1{font:400 clamp(24px,4vw,54px)/1.5 'Yu Mincho','Noto Serif SC',serif;letter-spacing:.08em}
+  header p{letter-spacing:.16em}
+  #review{scroll-margin-top:90px}
+  nav,footer { display:flex; align-items:center; gap:20px; padding:16px 6%; font:14px/1.6 'Instrument Sans','Noto Sans SC',sans-serif; }
+  nav a:last-child,footer a:last-child { margin-left:auto; }
+  a:hover,summary:hover { text-decoration:underline; text-underline-offset:5px; }
+  section { margin:clamp(32px,5vw,76px) auto; width:86%; max-width:880px; }
+  .opening { display:grid; grid-template-columns:30% 1fr; gap:8%; align-items:start; }
+  .opening img { width:100%; height:auto; box-shadow:0 14px 32px #16265d25; }
+  h2 { font:400 clamp(24px,2.6vw,36px)/1.45 'EB Garamond','LXGW WenKai Screen',serif; margin-bottom:18px; text-wrap:balance; }
+  summary,.reflection a { cursor:pointer; color:var(--accent); font-size:15px; }
+  details,section p+p,.reflection a { margin-top:1.2em; }
+  summary { margin-bottom:1em; }
+  .reflection { max-width:36em; }
+  .reflection a { display:inline-block; }
+  .reflection::before { content:''; display:block; width:64px; margin:0 auto 42px; border-top:2px solid var(--accent); transform:rotate(-8deg); }
+  footer { border-top:1px solid var(--line-divider); padding-block:24px; }
+  @media(max-width:700px) {
+    .opening { grid-template-columns:1fr; gap:24px; }
+    .opening img { width:48%; margin:auto; }
+    .twilight { font-size:16px; }
+    footer { flex-wrap:wrap; gap:12px; font-size:13px; }
+  }
+</style>

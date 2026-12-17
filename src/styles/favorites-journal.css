@@ -41,3 +41,5 @@
 
 /* Show the full home-list plot summaries rather than cutting off as teasers. */
 .journal-film-lead{font-size:14px;line-height:1.78}
+
+.journal-character .mist{position:relative}.mist::after{content:"";position:absolute;inset:0;background:linear-gradient(28deg,#e1f6f1cc,transparent 70%);transition:opacity .5s}.mist:is(:hover,:active)::after{opacity:0}#music{scroll-margin-top:90px}
