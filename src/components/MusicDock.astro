@@ -1,0 +1,136 @@
+---
+import {media} from './film-media'
+import {musicians} from '../data/musicians'
+import {favoriteSongs} from '../data/favorite-songs'
+import recordings from '../data/recordings.json'
+import albums from '../data/soundtracks.json'
+const {english}=Astro.props
+const tracks=[
+ ...Object.entries(albums).flatMap(([slug,a])=>[
+  {id:'ost-'+slug,title:'RADWIMPS · '+a.name,height:380,external:a.url,url:a.url.replace('music.apple.com','embed.music.apple.com')},
+  ...a.tracks.map(t=>{
+   const external=a.url+'?i='+t.id
+   return {id:'rad-'+t.id,title:'RADWIMPS · '+t.title,height:175,external,url:external.replace('music.apple.com','embed.music.apple.com')}
+  })
+ ]),
+ ...Object.entries(media).flatMap(([id,m])=>m.song?[{
+ id,title:m.song,height:m.spotify?86:205,
+ url:m.spotify?'https://open.spotify.com/embed/track/'+m.spotify+'?theme=0':'https://www.youtube-nocookie.com/embed/'+m.youtube,
+ external:m.spotify?'https://open.spotify.com/track/'+m.spotify:'https://www.youtube.com/watch?v='+m.youtube
+ }]:[]),
+ ...musicians.flatMap(a=>recordings[a.slug as keyof typeof recordings].map((t,i)=>({
+ id:a.slug+'-'+i,title:a.name+' · '+(favoriteSongs[a.slug]?.[i].title??a.works[i]),
+ url:t.url.replace('music.apple.com','embed.music.apple.com'),external:t.url,height:175
+ })))
+]
+---
+<aside id="sound-dock" aria-label={english?'Music':'音乐'} hidden data-pagefind-ignore>
+ <header>
+  <i></i>
+  <button class="fold" aria-expanded="true"><span aria-live="polite"></span><b aria-hidden="true">⌄</b></button>
+  <button class="stop" aria-label={english?'Stop and close':'停止并关闭'}>×</button>
+ </header>
+ <div class="controls">
+  <div class="mount"></div>
+  <nav>
+   <button class="prev" aria-label={english?'Previous':'上一首'}>◀Ⅰ</button>
+   <button class="next" aria-label={english?'Next':'下一首'}>Ⅰ▶</button>
+   <button class="like" aria-label={english?'Favorite':'收藏'}>♡</button>
+   <button class="filter" aria-pressed="false">{english?'Liked':'只看收藏'}</button>
+   <a target="_blank" rel="noopener noreferrer">{english?'Open':'原站'} ↗</a>
+  </nav>
+  <select aria-label={english?'Tracks':'曲目'}>{tracks.map(t=><option value={t.id} data-src={t.url} data-height={t.height} data-external={t.external}>{t.title}</option>)}</select>
+ </div>
+</aside>
+<script>
+ const dock=document.querySelector<HTMLElement>('#sound-dock')!
+ const get=(s:string)=>dock.querySelector<HTMLButtonElement>(s)!
+ const list=dock.querySelector('select')!
+ const tracks=Array.from(list.options)
+ const likes=new Set<string>()
+ const key='wangles.liked'
+ try{for(const id of JSON.parse(localStorage.getItem(key)??'[]'))likes.add(id)}catch{}
+ let current=''
+ let filtered=false
+ const filter=get('.filter')
+ function refresh(){
+  if(!tracks.some(t=>likes.has(t.value)))filtered=false
+  filter.disabled=!tracks.some(t=>likes.has(t.value))
+  filter.setAttribute('aria-pressed',String(filtered))
+  for(const t of tracks)t.hidden=filtered&&!likes.has(t.value)
+  list.value=current
+  if(list.selectedOptions[0]?.hidden)list.selectedIndex=-1
+  const liked=likes.has(current)
+  get('.like').textContent=liked?'♥':'♡'
+  get('.like').setAttribute('aria-pressed',String(liked))
+ }
+ function fold(small:boolean){
+  dock.classList.toggle('small',small)
+  get('.fold').setAttribute('aria-expanded',String(!small))
+  dock.querySelector<HTMLElement>('.controls')!.inert=small
+ }
+ function play(id:string){
+  const t=tracks.find(t=>t.value===id)
+  if(!t)return
+  dock.hidden=false
+  fold(false)
+  if(current===id)return
+  current=id
+  dock.querySelector('span')!.textContent=t.text
+  dock.querySelector('a')!.href=t.dataset.external!
+  const frame=document.createElement('iframe')
+  frame.title=t.text
+  frame.src=t.dataset.src!
+  frame.height=t.dataset.height!
+  frame.width='100%'
+  frame.allow='encrypted-media; fullscreen; picture-in-picture'
+  dock.querySelector('.mount')!.replaceChildren(frame)
+  refresh()
+ }
+ document.addEventListener('click',e=>{
+  const id=(e.target as Element).closest<HTMLElement>('[data-track]')?.dataset.track
+  if(id){filtered=false;play(id);refresh()}
+ })
+ list.onchange=()=>play(list.value)
+ get('.fold').onclick=()=>fold(!dock.classList.contains('small'))
+ get('.stop').onclick=()=>{
+  dock.hidden=true
+  current=''
+  dock.querySelector('.mount')!.replaceChildren()
+ }
+ get('.like').onclick=()=>{
+  if(likes.has(current))likes.delete(current)
+  else likes.add(current)
+  try{localStorage.setItem(key,JSON.stringify([...likes]))}catch{}
+  refresh()
+ }
+ filter.onclick=()=>{filtered=!filtered;refresh()}
+ function step(dir:number){
+  const i=tracks.findIndex(t=>t.value===current)
+  for(let k=1;k<=tracks.length;k++){
+   const t=tracks[(i+dir*k+tracks.length)%tracks.length]
+   if(!t.hidden){play(t.value);return}
+  }
+ }
+ get('.prev').onclick=()=>step(-1)
+ get('.next').onclick=()=>step(1)
+</script>
+<style>
+ #sound-dock{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:16px;width:min(365px,calc(100vw - 32px));background:#162830;color:#f6f5eb;border-radius:18px;overflow:auto;max-height:80dvh;z-index:110;box-shadow:0 8px 36px #07122145;font:14px/1.5 system-ui}
+ #sound-dock[hidden]{display:none}
+ header,nav,.fold{display:flex;align-items:center;gap:10px}
+ header{padding:4px 10px 4px 15px}
+ i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#142328 5%,#ffa77d 6% 26%,transparent 27%),repeating-radial-gradient(#101920 0 2px,#415863 3px 4px)}
+ .fold,span{min-width:0;flex:1;text-align:left}
+ span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ button,a{color:inherit;min-height:38px;min-width:32px;cursor:pointer}
+ button:hover,a:hover,[aria-pressed=true]{color:#ffb18f}
+ .stop,.like,b{font-size:21px;font-weight:400}
+ .controls{padding:0 12px 12px}
+ nav a{margin-left:auto;display:grid;align-items:center}
+ select{width:100%;background:#263d46;color:white;padding:8px;border-radius:8px}
+ .small .controls{position:absolute;visibility:hidden;pointer-events:none;width:100%;top:0}
+ #sound-dock.small{width:min(285px,calc(100vw - 90px));overflow:hidden}
+ .small b{transform:rotate(180deg)}
+ button:disabled{opacity:.5;cursor:default}
+</style>

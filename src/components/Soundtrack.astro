@@ -1,0 +1,51 @@
+---
+import albums from '../data/soundtracks.json'
+import {media} from './film-media'
+const {slug,english}=Astro.props as {slug:keyof typeof albums;english:boolean}
+const album=albums[slug]
+const duration=(s:number)=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+const minutes=Math.round(album.tracks.reduce((s,t)=>s+t.seconds,0)/60)
+---
+<div id="score" class:list={['ost',slug]}>
+ <div class="sleeve">
+  <img src={album.cover} alt={album.name} width="400" height="400" loading="lazy"/>
+  <div>
+   <small>RADWIMPS　/　{slug==='your-name'?2016:2019}</small>
+   <h2 lang="ja">{album.name}</h2>
+   <p>{album.tracks.length} {english?'tracks':'首'} · {minutes} {english?'min':'分钟'}</p>
+   <button class="album" data-track={'ost-'+slug}>▶　{english?'Open album':'整张试听'}</button>
+  </div>
+ </div>
+ <div class="listing">
+  <details>
+   <summary><span>{english?'All tracks':'全部曲目'}　＋</span><span>{english?'Highlights':'精选曲目'}　−</span></summary>
+  </details>
+  <ol>
+   {album.tracks.map((t,i)=><li class:list={{pick:album.picks.includes(i+1)}}>
+    <button data-track={'rad-'+t.id}>
+     <small>{String(i+1).padStart(2,'0')}</small><span lang="ja">{t.title}</span><time>{duration(t.seconds)}</time>
+    </button>
+   </li>)}
+  </ol>
+ </div>
+ <footer>
+  <a href={album.url} target="_blank" rel="noopener">Apple Music ↗</a>
+  <button data-track={slug}>Spotify · {media[slug].song?.split(' · ')[1]} ↗</button>
+ </footer>
+</div>
+<style>
+ .ost{--tint:#779fb5;max-width:780px;margin:3rem auto;padding:clamp(16px,4vw,42px);scroll-margin-top:90px;background:linear-gradient(135deg,color-mix(in srgb,var(--tint) 20%,transparent),transparent);border-block:1px solid color-mix(in srgb,var(--tint) 35%,transparent);font:15px/1.55 system-ui}
+ .your-name{--tint:#b17b96}
+ .sleeve{display:flex;align-items:center;gap:clamp(15px,5vw,50px)}
+ .sleeve img{width:38%;aspect-ratio:1;box-shadow:0 12px 26px #10204129}
+ .sleeve small{letter-spacing:.13em;font-size:clamp(10px,1.6vw,13px)}
+ .sleeve h2{font:500 clamp(23px,4vw,42px)/1.5 'Yu Mincho',serif;margin:4px 0}
+ .album{margin-top:14px;border:1px solid;padding:7px 15px;border-radius:30px;font-size:14px}
+ .listing{margin-top:24px}
+ summary{cursor:pointer;text-align:right;list-style:none;font-size:14px;padding:10px 0}
+ details[open] span:first-child,details:not([open]) span:last-child,details:not([open])+ol li:not(.pick){display:none}
+ li button{display:grid;grid-template-columns:2rem 1fr auto;width:100%;text-align:left;padding:13px 0;align-items:center;border-top:1px solid color-mix(in srgb,currentColor 13%,transparent)}
+ button:hover,summary:hover,a:hover{color:var(--accent)}
+ time,li small{opacity:.72;font-variant-numeric:tabular-nums;font-size:13px}
+ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;margin-top:24px}
+</style>

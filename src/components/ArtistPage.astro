@@ -41,7 +41,7 @@ const accents:Record<string,string>={milet:'#1d344a',aimer:'#292841','stefanie-s
         <time>{track.time}</time><i aria-hidden="true"></i>
        </summary>
        <div class="liner">
-        <div class="embed" data-url={track.url.replace('music.apple.com','embed.music.apple.com')} data-title={name+' · '+title}></div>
+        <button data-track={slug+'-'+i}>▶ {english?'Listen':'试听'}</button>
         {song && <blockquote lang={song.language}>{song.excerpt}</blockquote>}
         <div class="links"><a href={track.url} target="_blank" rel="noopener noreferrer">Apple Music ↗</a>
         {song && <a href={song.source} target="_blank" rel="noopener noreferrer">{english?'Lyrics':song.language==='ja'?'歌詞':'歌词来源'} ↗</a>}</div>
@@ -61,28 +61,6 @@ const accents:Record<string,string>={milet:'#1d344a',aimer:'#292841','stefanie-s
   <figcaption>{scene.title}<small>{english?'Illustration':'意境插画'}</small></figcaption></figure>)}
  </section>}
 </article>
-<script>
-class TrackList extends HTMLElement {
- connectedCallback(){
-  const rows=this.querySelectorAll('details')
-  rows.forEach(row=>{
-   row.ontoggle=()=>{
-    const box=row.querySelector<HTMLElement>('.embed')!
-    if(!row.open){box.replaceChildren();return}
-    for(const other of rows)if(other!==row)other.open=false
-    const frame=document.createElement('iframe')
-    frame.src=box.dataset.url!
-    frame.title=box.dataset.title!
-    frame.allow='encrypted-media; fullscreen'
-    frame.width='100%';frame.height='175'
-    frame.style.borderRadius='10px'
-    box.replaceChildren(frame)
-   }
-  })
- }
-}
-if(!customElements.get('track-list'))customElements.define('track-list',TrackList)
-</script>
 <style>
 :global(body:has(.record) #banner-wrapper),:global(#main-grid:has(.record) #sidebar){display:none}
 :global(#main-grid:has(.record) main){grid-column:1/-1}
@@ -114,7 +92,7 @@ i{width:0;height:0;border:6px solid transparent;border-left:9px solid currentCol
 details[open] i{transform:rotate(90deg)}
 summary:hover,details[open] summary{color:var(--primary)}
 .liner{padding-bottom:16px}
-.embed{min-height:175px}
+.liner button{color:inherit;padding:8px 0}
 blockquote{font:19px/1.8 'Noto Serif SC',serif;margin:12px 0}
 .notes,.prints{margin-top:46px;border-top:1px solid var(--line);padding-top:32px}
 .notes p{line-height:2}.notes p+p{margin-top:12px}

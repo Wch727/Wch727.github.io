@@ -1,4 +1,7 @@
 ---
+import {favorites} from '../data/favorites'
+import {media} from './film-media'
+import {essayFilms} from './essay-films'
 interface Props { text: string; english?: boolean }
 const { text, english = false } = Astro.props;
 const paragraphs = text.trim().split(/\r?\n\s*\r?\n/).filter(part => !part.includes('essay-signature'));
@@ -14,3 +17,23 @@ const captions = english
   </div>
   <div class="essay-ending">{paragraphs.slice(8).map(paragraph => <p>{paragraph}</p>)}<p class="essay-signature">Wangles<br /><span>{english ? 'May 2025' : '2025.5'}</span></p></div>
 </div>
+<aside class="reel">
+ <h2>{english?'Films in this essay':'文中提到的电影'}</h2>
+ <div>{Object.keys(essayFilms).map(slug=>{
+  const film=favorites.find(f=>f.slug===slug)!
+  return <section>
+   <a href={(english?'/en':'')+film.href}><img src={film.cover} alt="" loading="lazy"/><strong lang="ja">{film.originalTitle}</strong></a>
+   <button data-track={slug} title={media[slug].song}>♫ {media[slug].song?.split(' · ')[1]}</button>
+  </section>
+ })}</div>
+</aside>
+<style>
+ .reel{margin:4rem auto 1rem;border-top:1px solid #829c9e55;padding-top:2rem;color:var(--primary)}
+ .reel h2{margin-bottom:1.25rem;letter-spacing:.09em}
+ .reel div{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem 1rem}
+ .reel img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:5px;margin-bottom:.75rem}
+ .reel strong{font:500 15px/1.6 'Yu Mincho',serif}
+ .reel button{display:block;text-align:left;font-size:13px;padding:.5rem 0}
+ .reel button:hover,.reel a:hover{text-decoration:underline}
+ @media(max-width:700px){.reel div{grid-template-columns:repeat(2,1fr)}}
+</style>

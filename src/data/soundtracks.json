@@ -1,0 +1,322 @@
+{
+  "your-name": {
+    "name": "君の名は。",
+    "url": "https://music.apple.com/jp/album/your-name/1440719364",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d6/82/de/d682dec8-26a9-d324-cc44-a4e19cb83abc/16UMGIM58126.rgb.jpg/400x400bb.jpg",
+    "picks": [
+      1,
+      8,
+      21,
+      23,
+      24,
+      27
+    ],
+    "tracks": [
+      {
+        "id": 1440719374,
+        "title": "夢灯籠",
+        "seconds": 129
+      },
+      {
+        "id": 1440719380,
+        "title": "三葉の通学",
+        "seconds": 67
+      },
+      {
+        "id": 1440719624,
+        "title": "糸守高校",
+        "seconds": 109
+      },
+      {
+        "id": 1440719628,
+        "title": "はじめての、東京",
+        "seconds": 77
+      },
+      {
+        "id": 1440719634,
+        "title": "憧れカフェ",
+        "seconds": 90
+      },
+      {
+        "id": 1440719636,
+        "title": "奥寺先輩のテーマ",
+        "seconds": 126
+      },
+      {
+        "id": 1440719639,
+        "title": "ふたりの異変",
+        "seconds": 157
+      },
+      {
+        "id": 1440719647,
+        "title": "前前前世 (movie ver.)",
+        "seconds": 284
+      },
+      {
+        "id": 1440719863,
+        "title": "御神体",
+        "seconds": 205
+      },
+      {
+        "id": 1440719872,
+        "title": "デート",
+        "seconds": 243
+      },
+      {
+        "id": 1440719881,
+        "title": "秋祭り",
+        "seconds": 66
+      },
+      {
+        "id": 1440720011,
+        "title": "記憶を呼び起こす瀧",
+        "seconds": 100
+      },
+      {
+        "id": 1440720018,
+        "title": "飛騨探訪",
+        "seconds": 89
+      },
+      {
+        "id": 1440720028,
+        "title": "消えた町",
+        "seconds": 116
+      },
+      {
+        "id": 1440720040,
+        "title": "図書館",
+        "seconds": 102
+      },
+      {
+        "id": 1440720111,
+        "title": "旅館の夜",
+        "seconds": 89
+      },
+      {
+        "id": 1440720122,
+        "title": "御神体へ再び",
+        "seconds": 141
+      },
+      {
+        "id": 1440720130,
+        "title": "口噛み酒トリップ",
+        "seconds": 175
+      },
+      {
+        "id": 1440720200,
+        "title": "作戦会議",
+        "seconds": 141
+      },
+      {
+        "id": 1440720205,
+        "title": "町長説得",
+        "seconds": 166
+      },
+      {
+        "id": 1440720213,
+        "title": "三葉のテーマ",
+        "seconds": 243
+      },
+      {
+        "id": 1440720251,
+        "title": "見えないふたり",
+        "seconds": 50
+      },
+      {
+        "id": 1440720257,
+        "title": "かたわれ時",
+        "seconds": 167
+      },
+      {
+        "id": 1440720265,
+        "title": "スパークル (movie ver.)",
+        "seconds": 534
+      },
+      {
+        "id": 1440720270,
+        "title": "デート2",
+        "seconds": 129
+      },
+      {
+        "id": 1440720406,
+        "title": "なんでもないや (movie edit.)",
+        "seconds": 195
+      },
+      {
+        "id": 1440720425,
+        "title": "なんでもないや (movie ver.)",
+        "seconds": 344
+      }
+    ]
+  },
+  "weathering": {
+    "name": "天気の子",
+    "url": "https://music.apple.com/jp/album/weathering-with-you/1473068394",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/64/f0/af/64f0afcf-f92d-2f65-6639-eca3d06b1039/19UMGIM61620.rgb.jpg/400x400bb.jpg",
+    "picks": [
+      6,
+      12,
+      13,
+      28,
+      30,
+      31
+    ],
+    "tracks": [
+      {
+        "id": 1473068551,
+        "title": "『天気の子』のテーマ",
+        "seconds": 42
+      },
+      {
+        "id": 1473068562,
+        "title": "優しさの味",
+        "seconds": 49
+      },
+      {
+        "id": 1473068568,
+        "title": "K&A 初訪問",
+        "seconds": 110
+      },
+      {
+        "id": 1473068575,
+        "title": "占秘館へようこそ",
+        "seconds": 54
+      },
+      {
+        "id": 1473068672,
+        "title": "K&A 入社式",
+        "seconds": 63
+      },
+      {
+        "id": 1473068680,
+        "title": "風たちの声 (Movie edit)",
+        "seconds": 157
+      },
+      {
+        "id": 1473068685,
+        "title": "陽菜、救出",
+        "seconds": 108
+      },
+      {
+        "id": 1473068789,
+        "title": "晴れゆく空",
+        "seconds": 134
+      },
+      {
+        "id": 1473068811,
+        "title": "空の海",
+        "seconds": 60
+      },
+      {
+        "id": 1473068877,
+        "title": "御宅訪問",
+        "seconds": 223
+      },
+      {
+        "id": 1473068882,
+        "title": "初の晴れ女バイト",
+        "seconds": 80
+      },
+      {
+        "id": 1473068886,
+        "title": "祝祭 (Movie edit) feat.三浦透子",
+        "seconds": 156
+      },
+      {
+        "id": 1473068891,
+        "title": "花火大会",
+        "seconds": 185
+      },
+      {
+        "id": 1473068895,
+        "title": "気象神社",
+        "seconds": 161
+      },
+      {
+        "id": 1473068901,
+        "title": "芝公園",
+        "seconds": 192
+      },
+      {
+        "id": 1473068996,
+        "title": "二つの告白",
+        "seconds": 97
+      },
+      {
+        "id": 1473069000,
+        "title": "首都危機",
+        "seconds": 97
+      },
+      {
+        "id": 1473069011,
+        "title": "真夏の雪",
+        "seconds": 79
+      },
+      {
+        "id": 1473069015,
+        "title": "天気の力",
+        "seconds": 83
+      },
+      {
+        "id": 1473069020,
+        "title": "家族の時間",
+        "seconds": 153
+      },
+      {
+        "id": 1473069088,
+        "title": "消えゆく陽菜",
+        "seconds": 68
+      },
+      {
+        "id": 1473069093,
+        "title": "永遠の雲の上",
+        "seconds": 52
+      },
+      {
+        "id": 1473069098,
+        "title": "晴天と喪失",
+        "seconds": 165
+      },
+      {
+        "id": 1473069102,
+        "title": "帆高、逃走〜子供達の画策",
+        "seconds": 182
+      },
+      {
+        "id": 1473069107,
+        "title": "バイクチェイス",
+        "seconds": 59
+      },
+      {
+        "id": 1473069111,
+        "title": "陽菜と、走る帆高",
+        "seconds": 144
+      },
+      {
+        "id": 1473069115,
+        "title": "愛にできることはまだあるかい (Movie edit)",
+        "seconds": 151
+      },
+      {
+        "id": 1473069149,
+        "title": "グランドエスケープ (Movie edit) feat.三浦透子",
+        "seconds": 188
+      },
+      {
+        "id": 1473069150,
+        "title": "ふたたびの、雨",
+        "seconds": 45
+      },
+      {
+        "id": 1473069151,
+        "title": "大丈夫 (Movie edit)",
+        "seconds": 258
+      },
+      {
+        "id": 1473069152,
+        "title": "愛にできることはまだあるかい",
+        "seconds": 414
+      }
+    ]
+  }
+}

@@ -4,6 +4,10 @@ GitHub Pages 只托管表单。生产环境使用 GitHub Actions 仓库变量 `P
 
 ## 查看和处理留言
 
+在 Windows 上双击「打开收件箱.cmd」。需要带 Tk 的 Python 3、Node.js 和已登录的 Wrangler。首次使用可在本目录运行 `npx --yes wrangler@4.176.0 login`，启动器之后使用本地 npm 缓存。
+
+每页显示 200 封，可按本页昵称、正文或当日编号搜索。已读、收藏和归档标记保存在本机 `%LOCALAPPDATA%\WanglesInbox\flags.db`，不写入信件正文。禁言和解除禁言会在确认后修改线上 D1，当日编号仅在北京时间当天有效。管理程序不启动网络服务。
+
 在 Cloudflare 控制台打开 D1 的 wangles-letters，进入 Console。查看最新 50 条来信可执行
 
 ```sql
