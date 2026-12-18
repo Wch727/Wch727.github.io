@@ -2,6 +2,7 @@
 import { getSortedPosts } from '../utils/content-utils';
 import { getPostUrlBySlug } from '../utils/url-utils';
 import FavoritePreview from './FavoritePreview.astro';
+import AfterHours from './AfterHours.astro';
 import EssayPreview from './EssayPreview.astro';
 import '../styles/home.css';
 const { english = false } = Astro.props;
@@ -61,7 +62,7 @@ const essay = all.find(p => p.slug === 'rain-and-cherry-blossoms');
     </div>
     <a class="home-portrait" href={`${prefix}/about/`} aria-label={english ? 'About Wangles' : '关于 Wangles'}><img src="/assets/muichiro-hero.png" alt={english ? 'Illustration of Muichiro Tokito' : '时透无一郎插画'} width="360" height="300" /></a>
   </header>
-  <nav class="home-contents" aria-label={english ? 'On this page' : '首页内容'}><a href="#projects">{english ? 'Projects' : '项目'} <span>↓</span></a><a href="#writing">{english ? 'Writing' : '笔记与随笔'} <span>↓</span></a><a href="#favorites">{english ? 'Favorites' : '喜欢的作品'} <span>↓</span></a></nav>
+  <nav class="home-contents" aria-label={english ? 'On this page' : '首页内容'}><a href="#projects">{english ? 'Projects' : '项目'} <span>↓</span></a><a href="#writing">{english ? 'Writing' : '笔记与随笔'} <span>↓</span></a><a href="#favorites">{english ? 'Favorites' : '喜欢的作品'} <span>↓</span></a><a href="#after-hours">{english ? "Daily film" : "今日放映"} <span>↓</span></a></nav>
   <section id="projects" class="home-projects" aria-labelledby="home-project-title">
     <div class="home-section-heading"><h2 id="home-project-title">{english ? 'Projects' : '项目'}</h2><a href={`${prefix}/archive/`}>{english ? 'All posts ↗' : '全部文章 ↗'}</a></div>
     <div class="home-project-grid">
@@ -107,4 +108,5 @@ const essay = all.find(p => p.slug === 'rain-and-cherry-blossoms');
     </div>
   </section>
   <div id="favorites"><FavoritePreview english={english} /></div>
+  <AfterHours english={english} />
 </div>

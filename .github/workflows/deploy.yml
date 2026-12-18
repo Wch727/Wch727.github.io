@@ -27,6 +27,8 @@ jobs:
         run: python3 tools/bundle-editorial-fonts.py
       - run: pnpm check
       - run: pnpm build
+        env:
+          PUBLIC_LETTER_ENDPOINT: ${{ vars.PUBLIC_LETTER_ENDPOINT }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

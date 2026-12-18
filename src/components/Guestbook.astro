@@ -1,0 +1,60 @@
+---
+const {english=false}=Astro.props
+const endpoint=import.meta.env.DEV?'/api/letters/':import.meta.env.PUBLIC_LETTER_ENDPOINT
+---
+{endpoint && <visitor-letter lang={english?'en':'zh'}>
+ <h3>{english?'Leave a note':'给我留言'}</h3>
+ <div class="privacy">
+  <span>{english?'Private · No login':'免登录 · 私密留言'}</span>
+  <details>
+   <summary>{english?'Privacy':'隐私说明'}</summary>
+   <p>{english?'When you send a note, Cloudflare processes the request. To prevent spam, the inbox records the request ID, time, device and browser categories, network country or region and a daily IP-based code. It does not store the full IP. The code resets at midnight in Beijing.':'提交时由 Cloudflare 处理请求。为防刷屏，收件箱记录请求编号、时间、设备和浏览器大类、网络所在国家或地区，以及每天北京时间零点更换的 IP 编号，不保存完整 IP。'}</p>
+  </details>
+ </div>
+ <form method="post" action={endpoint}>
+  <input name="nickname" maxlength="40" placeholder={english?'Nickname (optional)':'怎么称呼你？（选填）'} aria-label={english?'Nickname':'昵称'}/>
+  <input name="_gotcha" tabindex="-1" autocomplete="off" hidden/>
+  <textarea required maxlength="1000" name="message" aria-label={english?'Note':'留言内容'} placeholder={english?'What’s on your mind?':'想说点什么？'}></textarea>
+  <button type="submit">{english?'Send note':'寄出留言'} ↗</button>
+  <output aria-live="polite"></output>
+ </form>
+</visitor-letter>}
+<script>
+class VisitorLetter extends HTMLElement{
+ connectedCallback(){
+  const form=this.querySelector('form')!
+  const send=form.querySelector('button')!
+  const status=form.querySelector('output')!
+  const en=this.lang==='en'
+  form.onsubmit=async event=>{
+   event.preventDefault()
+   if(send.disabled)return
+   const data=new FormData(form)
+   if(!String(data.get('message')).trim()){status.textContent=en?'Write something first.':'先写点内容吧。';return}
+   send.disabled=true
+   status.textContent=en?'Sending…':'正在寄出…'
+   try{
+    const res=await fetch(form.action,{method:'POST',body:JSON.stringify(Object.fromEntries(data)),headers:{'Content-Type':'application/json','Accept':'application/json'},signal:AbortSignal.timeout(12000)})
+    if(res.status===429){status.textContent=en?'Duplicate or too frequent. Please try later.':'内容重复或提交过于频繁，请稍后再试。';return}
+    if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error()
+    const receipt=await res.json()
+    if(!receipt.ok&&!receipt.id&&!receipt.next)throw Error()
+    if(form.querySelector('textarea')!.value===data.get('message'))form.reset()
+    status.textContent=en?'Delivered. Thank you!':'收到啦，谢谢你！'
+   }catch{status.textContent=en?'Delivery unconfirmed. Your note is still here.':'没能确认送达，内容已保留在输入框。'}
+   finally{send.disabled=false}
+  }
+ }
+}
+if(!customElements.get('visitor-letter'))customElements.define('visitor-letter',VisitorLetter)
+</script>
+<style>
+visitor-letter{display:block;min-width:0}
+h3{font:400 26px/1.5 'EB Garamond','LXGW WenKai Screen',serif;margin-bottom:14px}
+.privacy{display:flex;justify-content:space-between;gap:12px;font-size:13px;flex-wrap:wrap;color:var(--home-muted)}summary{cursor:pointer}details[open]{width:100%}details p{margin-top:8px}
+input[name=nickname],textarea{display:block;width:100%;padding:9px 12px;border-bottom:1px solid #739d9855;margin:12px 0;background:#8cabac12;color:inherit}
+textarea{min-height:135px;resize:vertical}
+button{padding:6px 18px;border-radius:20px;background:#22695f;color:white}
+button:disabled{opacity:.6}
+output{font-size:13px;margin-left:10px}
+</style>

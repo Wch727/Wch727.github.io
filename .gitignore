@@ -5,3 +5,5 @@ output/
 .playwright-cli/
 .env
 .env.*
+.wrangler/
+.dev.vars*
