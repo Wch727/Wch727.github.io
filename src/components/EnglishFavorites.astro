@@ -2,10 +2,8 @@
 import FilmShelf from "../components/FilmShelf.astro";
 import { favorites } from "../data/favorites";
 import { musicians } from "../data/musicians";
-import { favoriteSongs } from "../data/favorite-songs";
-import { songScenes } from "../data/song-scenes";
+import ArtistPage from "./ArtistPage.astro";
 import { artistNamesEn, workTitlesEn } from "../data/favorite-titles-en";
-import { artistProfilesEn, } from "../data/favorite-reading-en";
 import "../styles/favorites-journal.css";
 import FilmPage from "./FilmPage.astro";
 
@@ -13,17 +11,6 @@ interface Props { kind?: "work" | "music"; slug?: string }
 const { kind, slug } = Astro.props;
 const work = kind === "work" ? favorites.find(item => item.slug === slug) : undefined;
 const artist = kind === "music" ? musicians.find(item => item.slug === slug) : undefined;
-const profile = artist && artistProfilesEn[artist.slug];
-const songs = artist && favoriteSongs[artist.slug];
-const scenes = artist ? songScenes[artist.slug] ?? [] : [];
-const sceneNotes: Record<string, string> = {
-	"inside you": "A window at night, city lights in the distance, and a little warmth inside.",
-	Drown: "Dark waves and light through the clouds, heavy and full of motion.",
-	"ポラリス": "Out on a dark sea, there’s still one star to steer by.",
-	"カタオモイ": "Sunlight, a guitar, and two chairs. The shape of an ordinary day together.",
-	"逆光": "The grass is bright. I still want to go closer and see what’s ahead.",
-	"天黑黑": "A courtyard before rain and a lit kitchen at the end of the day.",
-};
 ---
 
 {!kind && (
@@ -57,44 +44,4 @@ const sceneNotes: Record<string, string> = {
 
 {work && <FilmPage work={work} english />}
 
-{artist && profile && (
-  <article class="card-base favorite-detail" data-pagefind-body>
-    <a class="detail-back" href="/en/favorites/">← Back to favorites</a>
-    <header class="favorite-detail-hero">
-      <a class="detail-image singer-detail-image" href={artist.photo} target="_blank" rel="noopener" data-no-swup aria-label="View full photo">
-        <img src={artist.photo} alt={`Photo of ${artistNamesEn[artist.slug]}`} width="700" height="875" />
-      </a>
-      <div>
-        <p class="welcome-label">Music</p>
-        <h1 class="collection-title">{artistNamesEn[artist.slug]}</h1>
-        {artist.name !== artistNamesEn[artist.slug] && <p class="detail-original">{artist.name}</p>}
-        <p class="detail-summary">{profile[0]}</p>
-      </div>
-    </header>
-    <section class="favorite-detail-body">
-      <h2>On the music</h2><p>{profile[1]}</p>
-      {scenes.length > 0 && (
-        <section class="music-scene-section">
-          <h2>Illustrations for the songs</h2>
-          <div class="music-scene-gallery">
-            {scenes.map((scene, index) => (
-              <figure class:list={["music-scene-figure", { "music-scene-secondary": index > 0 }]}>
-                <img src={scene.image} alt={`Illustration for ${scene.title}`} width="1200" height="800" loading="lazy" />
-                <figcaption><h3>{scene.title}</h3><p>{sceneNotes[scene.title]}</p></figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
-      {songs ? (
-        <section id="songs" class="favorite-song-section">
-          <h2>Favorite tracks</h2>
-          <div class="favorite-song-grid">
-            {songs.map(song => <article class="favorite-song-card"><h3>{song.title}</h3><a href={song.source}>Lyrics source ↗</a></article>)}
-          </div>
-        </section>
-      ) : <><h2>Selected tracks</h2><ul class="artist-works">{artist.works.map((title: string) => <li>{title}</li>)}</ul></>}
-    </section>
-    <footer class="detail-sources"><a href={artist.link}>Artist and discography ↗</a><a href={artist.source}>Photo source ↗</a></footer>
-  </article>
-)}
+{artist && <ArtistPage artist={artist} english />}

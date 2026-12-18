@@ -1,0 +1,135 @@
+---
+import {musicians} from '../data/musicians'
+import {favoriteSongs} from '../data/favorite-songs'
+import {songScenes} from '../data/song-scenes'
+import {artistNamesEn} from '../data/favorite-titles-en'
+import {artistProfilesEn} from '../data/favorite-reading-en'
+import recordings from '../data/recordings.json'
+interface Props { artist:typeof musicians[number]; english?:boolean }
+const {artist,english=false}=Astro.props
+const slug=artist.slug
+const name=english?artistNamesEn[slug]:artist.name
+const sub=slug==='hikaru-utada'?'宇多田ヒカル':english?artist.name:artist.subtitle
+const prefix=english?'/en':''
+const profile=english?artistProfilesEn[slug]:artist.paragraphs
+const songs=favoriteSongs[slug]
+const scenes=songScenes[slug]??[]
+const tracks=recordings[slug as keyof typeof recordings]
+const next=musicians[(musicians.findIndex(m=>m.slug===slug)+1)%musicians.length]
+const accents:Record<string,string>={milet:'#1d344a',aimer:'#292841','stefanie-sun':'#714235','david-tao':'#2f403f','hikaru-utada':'#3a3952','jay-chou':'#283448','fish-leong':'#66404e'}
+---
+<article class="record" style={'--ink:'+accents[slug]} data-pagefind-body>
+ <nav>
+  <a href={prefix+'/favorites/#music'}>← {english?'Music':'歌手'}</a>
+  <a href={prefix+next.href}>{english?artistNamesEn[next.slug]:next.name} →</a>
+ </nav>
+ <div class="spread">
+  <header>
+   <a href={artist.photo} data-no-swup target="_blank" rel="noopener"><img src={artist.photo} alt={name} width="700" height="875" fetchpriority="high"/></a>
+   <div><h1>{name}</h1>{name!==sub && <p>{sub}</p>}</div>
+  </header>
+  <section id="songs">
+   <h2>{songs?(english?'Favorite tracks':'喜欢的歌'):(english?'Selected tracks':'作品选听')}</h2>
+   <track-list>
+    {tracks.map((track,i)=>{
+      const song=songs?.[i]
+      const title=song?.title??artist.works[i]
+      return <details name="recording">
+       <summary>
+        <img src={track.cover} alt="" width="52" height="52" loading="lazy"/>
+        <span><strong lang={song?.language}>{title}</strong><small>{track.album}</small></span>
+        <time>{track.time}</time><i aria-hidden="true"></i>
+       </summary>
+       <div class="liner">
+        <div class="embed" data-url={track.url.replace('music.apple.com','embed.music.apple.com')} data-title={name+' · '+title}></div>
+        {song && <blockquote lang={song.language}>{song.excerpt}</blockquote>}
+        <div class="links"><a href={track.url} target="_blank" rel="noopener noreferrer">Apple Music ↗</a>
+        {song && <a href={song.source} target="_blank" rel="noopener noreferrer">{english?'Lyrics':song.language==='ja'?'歌詞':'歌词来源'} ↗</a>}</div>
+       </div>
+      </details>
+    })}
+   </track-list>
+  </section>
+ </div>
+ <section class="notes">
+  <div><h2>{english?'About '+name:'关于 '+name}</h2>
+  <a href={artist.link}>{english?'Discography':'歌手与作品'} ↗</a>　<a href={artist.source}>{english?'Photo':'照片来源'} ↗</a></div>
+  <div>{profile.map(p=><p>{p}</p>)}</div>
+ </section>
+ {scenes.length>0 && <section class="prints">
+  {scenes.map(scene=><figure><img src={scene.image} loading="lazy" alt={scene.title} width="1200" height="800"/>
+  <figcaption>{scene.title}<small>{english?'Illustration':'意境插画'}</small></figcaption></figure>)}
+ </section>}
+</article>
+<script>
+class TrackList extends HTMLElement {
+ connectedCallback(){
+  const rows=this.querySelectorAll('details')
+  rows.forEach(row=>{
+   row.ontoggle=()=>{
+    const box=row.querySelector<HTMLElement>('.embed')!
+    if(!row.open){box.replaceChildren();return}
+    for(const other of rows)if(other!==row)other.open=false
+    const frame=document.createElement('iframe')
+    frame.src=box.dataset.url!
+    frame.title=box.dataset.title!
+    frame.allow='encrypted-media; fullscreen'
+    frame.width='100%';frame.height='175'
+    frame.style.borderRadius='10px'
+    box.replaceChildren(frame)
+   }
+  })
+ }
+}
+if(!customElements.get('track-list'))customElements.define('track-list',TrackList)
+</script>
+<style>
+:global(body:has(.record) #banner-wrapper),:global(#main-grid:has(.record) #sidebar){display:none}
+:global(#main-grid:has(.record) main){grid-column:1/-1}
+:global(.enable-banner #main-panel:has(.record)){padding-top:0}
+:global(body:has(.record) :is(#nailoong-companion,#mascot-restore)){display:none!important}
+.record{--line:#81949c42;background:var(--card-bg);color:#243740;padding:0 5% 5%;font:15px/1.7 'Instrument Sans','Noto Sans SC',sans-serif}
+:global(.dark) .record{color:#e5ecee}
+nav,.links,figcaption{display:flex;justify-content:space-between;align-items:center}
+nav{padding:24px 0}
+a{font-size:14px}a:hover{text-decoration:underline;text-underline-offset:5px}
+.spread,.notes{display:grid;grid-template-columns:41% minmax(0,1fr);gap:6%;align-items:start}
+header{background:var(--ink);color:white;position:sticky;top:90px}
+header img{width:100%;height:auto;max-height:58vh;object-fit:cover;object-position:center 25%}
+header div{padding:6% 8% 8%}
+h1,h2,figcaption{font:400 clamp(26px,2.5vw,38px)/1.3 'EB Garamond','Noto Serif SC',serif}
+h1{font-size:clamp(38px,5vw,78px);line-height:1.15}
+header p{letter-spacing:.16em;opacity:.85;margin-top:8px}
+h2{margin:8px 0 18px}
+#songs,details{scroll-margin-top:95px}
+track-list{display:block;border-bottom:1px solid var(--line)}
+details{border-top:1px solid var(--line)}
+summary{display:grid;grid-template-columns:52px minmax(0,1fr) auto 20px;gap:16px;align-items:center;cursor:pointer;padding:14px 0}
+summary::-webkit-details-marker{display:none}
+summary img{border-radius:4px;aspect-ratio:1;background:var(--line)}
+strong{font:500 18px/1.4 'Instrument Sans','Noto Sans SC',sans-serif}
+small,time{display:block;font:13px/1.6 'Instrument Sans','Noto Sans SC',sans-serif;opacity:.72;font-variant-numeric:tabular-nums}
+summary small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+i{width:0;height:0;border:6px solid transparent;border-left:9px solid currentColor;margin-left:6px}
+details[open] i{transform:rotate(90deg)}
+summary:hover,details[open] summary{color:var(--primary)}
+.liner{padding-bottom:16px}
+.embed{min-height:175px}
+blockquote{font:19px/1.8 'Noto Serif SC',serif;margin:12px 0}
+.notes,.prints{margin-top:46px;border-top:1px solid var(--line);padding-top:32px}
+.notes p{line-height:2}.notes p+p{margin-top:12px}
+.prints{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.prints img{width:100%;height:auto}
+figcaption{font-size:22px;margin-top:12px}
+@media(max-width:760px){
+ .spread,.notes,.prints{display:block}
+ header{position:static;display:grid;grid-template-columns:38% 1fr;align-items:center}
+ header img{height:auto;aspect-ratio:4/5}
+ h1{font-size:clamp(24px,7.6vw,44px)}
+ header p{letter-spacing:.05em;font-size:12px}
+ #songs,figure,.notes p{margin-top:22px}
+ summary{grid-template-columns:44px minmax(0,1fr) auto 14px;gap:10px}
+ summary img{width:44px;height:44px}
+ .notes,.prints{margin-top:22px;padding-top:18px}
+}
+</style>

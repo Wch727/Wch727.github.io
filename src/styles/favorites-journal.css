@@ -23,11 +23,13 @@
 .journal-film-read{display:inline-block;font:400 12px/1.7 'Instrument Sans','Noto Sans SC',sans-serif;color:var(--journal-muted)}
 .journal-film-read span{margin-left:5px}
 .journal-music{margin-bottom:55px}
-.journal-musician-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px}
-.journal-musician{display:block;min-width:0}
-.journal-musician img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 24%;border-radius:6px;background:var(--btn-regular-bg);transition:transform .3s}
-.journal-musician:hover img{transform:translateY(-3px)}
-.journal-musician span{display:block;font:400 17px/1.65 'EB Garamond','Noto Serif SC',serif;margin-top:9px;overflow-wrap:anywhere}
+.journal-musician-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.journal-musician{position:relative;display:block;min-width:0;overflow:hidden;background:#1b2b34;aspect-ratio:1.2}
+.journal-musician:first-child{grid-row:span 2;aspect-ratio:auto}
+.journal-musician img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 28%;transition:transform .4s}
+.journal-musician:hover img{transform:scale(1.035)}
+.journal-musician span{position:absolute;inset:auto 0 0;padding:25% 7% 6%;color:white;font:400 clamp(19px,2.3vw,34px)/1.4 'EB Garamond','Noto Serif SC',serif;background:linear-gradient(transparent,#071122cf)}
+@media(max-width:767px){.journal-musician-grid{gap:12px}.journal-musician:first-child{grid-column:span 2;grid-row:auto;aspect-ratio:2}.journal-musician:not(:first-child){aspect-ratio:4/5}}
 .journal-character{display:grid;grid-template-columns:42% minmax(0,1fr);gap:28px;align-items:center;padding:25px 0;border-top:1px solid var(--journal-rule)}
 .journal-character img{width:100%;aspect-ratio:5/3;object-fit:cover;object-position:70% center;border-radius:7px}
 .journal-character h2{font:400 26px/1.5 'EB Garamond','LXGW WenKai Screen','Kaiti SC','STKaiti','KaiTi','Noto Serif SC',serif;margin:7px 0}
