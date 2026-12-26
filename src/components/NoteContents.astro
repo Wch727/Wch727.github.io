@@ -1,0 +1,31 @@
+---
+import type { MarkdownHeading } from 'astro'
+interface Props {
+  headings: MarkdownHeading[]
+  english?: boolean
+  category?: string | null
+}
+const { headings, english = false, category } = Astro.props
+const learning = ['学习笔记', '论文复现', 'Study Notes', 'Paper Reproduction'].includes(category ?? '')
+const target = learning ? 'learning' : 'archive'
+const sections = headings.filter(h => h.depth === 2)
+---
+<nav class="note-contents" data-section={target} aria-label={english ? 'Article navigation' : '文章导航'}>
+  <a href={(english ? '/en/' : '/')+target+'/'}>
+    ← {learning ? (english ? 'Study notes' : '知识笔记') : (english ? 'Archive' : '归档')}
+  </a>
+  {sections.length > 1 && (
+    <details>
+      <summary>{english ? 'Contents' : '本篇目录'} ({sections.length})</summary>
+      <ol>
+        {sections.map(h => <li><a href={'#'+h.slug}>{h.text.replace(/#$/, '')}</a></li>)}
+      </ol>
+    </details>
+  )}
+</nav>
+<script>
+  document.addEventListener('click', event => {
+    const section = (event.target as Element).closest('.note-contents details a')
+    if (section) section.closest('details')!.open = false
+  })
+</script>

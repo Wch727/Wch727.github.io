@@ -1,0 +1,71 @@
+---
+import type {PostForList} from '../utils/content-utils'
+import {formatDateToYYYYMMDD} from '../utils/date-utils'
+import {getPostUrlBySlug} from '../utils/url-utils'
+interface Props { posts: PostForList[]; english: boolean }
+const {posts,english}=Astro.props
+const prefix=english?'/en':''
+const years = new Map<string,PostForList[]>()
+for (const post of posts) {
+  const year=formatDateToYYYYMMDD(post.data.published).slice(0,4)
+  if (!years.has(year)) years.set(year,[])
+  years.get(year)!.push(post)
+}
+const tags=[...new Set(posts.flatMap(p=>p.data.tags))]
+const categories=[...new Set(posts.map(post=>post.data.category).filter(Boolean))]
+---
+<archive-index>
+  <nav aria-label={english?'Filter by category':'按分类筛选'}>
+    <a href={prefix+'/archive/'}>{english?'All':'全部'}</a>
+    {categories.map(category=><a data-filter={category} href={prefix+'/archive/?category='+encodeURIComponent(category!)}>{category}</a>)}
+  </nav>
+  {tags.length>0 && <details>
+    <summary>{english?'Tags':'标签'}</summary>
+    <div>{tags.map(tag=><a href={prefix+'/archive/?tag='+encodeURIComponent(tag)}>#{tag}</a>)}</div>
+  </details>}
+  <p class="query" hidden></p>
+  {[...years].map(([year,items])=>(
+    <section>
+      <h2>{year}</h2>
+      <ol>
+        {items.map(({slug,data})=>{
+          const day=formatDateToYYYYMMDD(data.published)
+          const date=data.datePrecision==='month'?day.slice(0,7):day
+          return <li data-category={data.category??''} data-tags={JSON.stringify(data.tags)}>
+            <a href={prefix+getPostUrlBySlug(slug)}>
+              <time datetime={date}>{date.length===7 ? (english?new Intl.DateTimeFormat('en',{month:'short',timeZone:'Asia/Shanghai'}).format(data.published):Number(date.slice(5))+'月') : date.slice(5).replace('-',' / ')}</time>
+              <span>{data.title}</span>
+              <small>{data.category}</small>
+            </a>
+          </li>
+        })}
+      </ol>
+    </section>
+  ))}
+  <p class="empty" hidden>{english?'No matching entries.':'没有符合条件的文章。'}</p>
+</archive-index>
+<script>
+  class ArchiveIndex extends HTMLElement {
+    connectedCallback() {
+      const params=new URLSearchParams(location.search)
+      const tags=params.getAll('tag')
+      const categories=params.getAll('category')
+      const uncategorized=params.has('uncategorized')
+      const query=this.querySelector<HTMLElement>('.query')!
+      query.textContent=[...tags.map(t=>'#'+t),...categories.filter(c=>!Array.from(this.querySelectorAll<HTMLElement>('[data-filter]')).some(a=>a.dataset.filter===c))].join(' · ')
+      query.hidden=!query.textContent
+      for (const a of this.querySelectorAll('nav a')) {
+        if (a instanceof HTMLAnchorElement && (a.dataset.filter ? categories.includes(a.dataset.filter) : !tags.length&&!categories.length&&!uncategorized)) a.setAttribute('aria-current','page')
+        else a.removeAttribute('aria-current')
+      }
+      for(const row of this.querySelectorAll('li')){
+        const category=row.dataset.category
+        const labels:string[]=JSON.parse(row.dataset.tags??'[]')
+        row.hidden=!!((uncategorized&&category)||(categories.length&&!categories.includes(category??''))||(tags.length&&!tags.some(t=>labels.includes(t))))
+      }
+      for(const year of this.querySelectorAll('section')) year.hidden=!year.querySelector('li:not([hidden])')
+      this.querySelector<HTMLElement>('.empty')!.hidden=!!this.querySelector('section:not([hidden])')
+    }
+  }
+  if(!customElements.get('archive-index'))customElements.define('archive-index',ArchiveIndex)
+</script>

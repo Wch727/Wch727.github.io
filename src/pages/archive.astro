@@ -1,14 +1,7 @@
 ---
-import ArchivePanel from "@components/ArchivePanel.svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getSortedPostsList } from "../utils/content-utils";
-
-const sortedPostsList = await getSortedPostsList();
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import Journal from '../components/Journal.astro'
 ---
-
-<MainGridLayout title={i18n(I18nKey.archive)}>
-    <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
+<MainGridLayout title="归档" description="按时间查看项目、知识笔记和随笔。">
+  <Journal section="archive" />
 </MainGridLayout>
-

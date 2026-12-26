@@ -1,4 +1,4 @@
-const topLevelPages = new Set(["about", "archive", "essays", "favorites", "friends", "learning"]);
+const topLevelPages = new Set(["about", "archive", "musings", "favorites", "friends", "learning"]);
 
 export function isEnglishPath(pathname: string) {
 	return pathname === "/en" || pathname.startsWith("/en/");

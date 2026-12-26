@@ -4,7 +4,7 @@ published: 2025-05-01T00:00:00+08:00
 datePrecision: month
 image: "/assets/essay-cherry-rain.webp"
 description: "The romance of adulthood: to give every raindrop a name and still let it fall; to count the blossoms' five centimeters a second, and no longer give chase."
-category: "Essay"
+category: "Musings"
 tags: []
 lang: en
 ---

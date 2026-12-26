@@ -1,0 +1,38 @@
+---
+const {slug,english}=Astro.props
+const sonata=slug==='sonata-notes'
+const x=[32,59,74,90,131,149,168,202,213,241,254,289]
+const y=[139,111,133,88,113,83,61,82,48,63,33,49]
+---
+<div class="diagram" aria-hidden="true">
+  {sonata ? (
+    <svg viewBox="0 0 320 180" fill="none" stroke="currentColor">
+      <g stroke-width="1.3">
+        {[0,1,2,3].map(i=><path d={`M${32+i*10} 61 l23 -12 v57 l-23 12Z`} fill="var(--diagram-paper)" />)}
+        <path d="M85 85h25m48 0h12q13 0 13-13V51q0-10 10-10h82M183 72v51q0 10 10 10h82"/>
+        <path d="m269 36 6 5-6 5m0 82 6 5-6 5"/>
+        <path d="M110 85l24-24 24 24-24 24Z" stroke="var(--home-seal)"/>
+        <circle cx="134" cy="85" r="4" fill="var(--home-seal)" stroke="none"/>
+        <path d="M207 133q0-26 10-26t10 26 10 26 10-26" stroke="var(--home-seal)"/>
+      </g>
+      <g fill="currentColor" stroke="none" font-size="13">
+        <text x="31" y="143">Qwen3-8B</text>
+        <text x="194" y="30">{english?'Direct answer':'直接回答'}</text>
+        <text x="194" y="99">{english?'Think first':'先思考'}</text>
+      </g>
+    </svg>
+  ) : slug === "statistical-field-station" ? (
+    <svg viewBox="0 0 320 180" fill="none" stroke="currentColor">
+      <path d="M22 18v140h280" opacity=".6"/>
+      <path d="M28 110Q167 82 298 11V57Q173 81 28 157Z" fill="currentColor" opacity=".1" stroke="none"/>
+      <path d="M28 134 298 34" stroke="var(--home-seal)" stroke-width="1.8"/>
+      {x.map((v,i)=><g>
+        <path d={`M${v} ${y[i]}V${134-(v-28)*100/270}`} stroke-dasharray="2 2" opacity=".65"/>
+        <circle cx={v} cy={y[i]} r="3.2" fill="currentColor"/>
+      </g>)}
+      <text x="43" y="44" stroke="none" fill="currentColor" font-size="19" font-style="italic">ŷ = β̂₀ + β̂₁ x</text>
+    </svg>
+  ) : <svg viewBox="0 0 320 180" fill="none" stroke="currentColor">
+    <path d="M92 30h136v120H92zM112 30v120M130 63h80M130 86h80M130 109h53"/>
+  </svg>}
+</div>

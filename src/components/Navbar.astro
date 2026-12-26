@@ -13,7 +13,7 @@ import NavMenuPanel from "./widget/NavMenuPanel.astro";
 const className = Astro.props.class;
 const english = isEnglishPath(Astro.url.pathname);
 const englishLabels: Record<string, string> = {
-	"/": "Home", "/learning/": "Notes", "/essays/": "Essays", "/archive/": "Archive",
+	"/": "Home", "/learning/": "Notes", "/musings/": "Musings", "/archive/": "Archive",
 	"/favorites/": "Favorites", "/about/": "About", "/friends/": "Links",
 };
 
@@ -32,17 +32,21 @@ if (english) {
 }
 ---
 <div id="navbar" class="z-50 onload-animation">
-    <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
     <div class:list={[
         className,
         "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4"]}>
         <a href={url(english ? '/en/' : '/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-3 sm:px-5 font-bold active:scale-95">
-            <div class="flex flex-row text-[var(--primary)] items-center text-md">
-                <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
+            <span class="site-name">
+                <svg viewBox="0 0 40 36" width="36" height="34" fill="none" aria-hidden="true">
+                    <path d="M19 3 6 24l13-3Z" fill="currentColor"/>
+                    <path d="m22 8 10 16-10-3Z" fill="var(--home-seal)"/>
+                    <path d="M3 26q17 2 34-1l-6 6H10Z" fill="currentColor"/>
+                    <path d="M12 34h16" stroke="var(--home-gold)"/>
+                </svg>
                 {siteConfig.title}
-            </div>
+            </span>
         </a>
-        <div class="hidden lg:flex">
+        <div class="site-links hidden lg:flex">
             {links.map((l) => {
                 return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
                           class:list={["btn-plain scale-animation rounded-lg h-11 font-bold whitespace-nowrap active:scale-95", english ? "px-3 xl:px-5" : "px-5"]}
@@ -81,11 +85,21 @@ import { alternateLanguagePath } from "../i18n/site-language";
 
 function updateLanguageLink() {
     const link = document.querySelector<HTMLAnchorElement>("#language-switch");
+    const path = location.pathname.replace(/^\/en\//, '/');
+    const reading = document.querySelector<HTMLElement>('.note-contents')?.dataset.section;
+    const section = reading ? '/' + reading + '/' : document.querySelector('.essay-reading') ? '/musings/' : path;
+    for (const item of document.querySelectorAll<HTMLAnchorElement>('.site-links a, #nav-menu-panel a')) {
+        const target = item.pathname.replace(/^\/en\//, '/');
+        const current = section === target || (target !== '/' && section.startsWith(target));
+        if (current) item.setAttribute('aria-current', path === target ? 'page' : 'location');
+        else item.removeAttribute('aria-current');
+    }
     if (link) link.href = alternateLanguagePath(window.location.pathname);
 }
 function listenForPageChanges() {
     window.swup?.hooks.on("page:view", updateLanguageLink);
 }
+updateLanguageLink();
 if (window.swup) listenForPageChanges();
 else document.addEventListener("swup:enable", listenForPageChanges, { once: true });
 

@@ -1,35 +1,55 @@
 # Hello, I'm Wangles
 
-I'm an undergraduate at the **Gaoling School of Artificial Intelligence, Renmin University of China**. On GitHub, I'm [Wch727](https://github.com/Wch727).
+I'm an undergraduate at the **Gaoling School of Artificial Intelligence, Renmin University of China**. On GitHub, I go by [Wch727](https://github.com/Wch727).
 
-Most days, I move between ICPC / CCPC practice, experiments with algorithms, reinforcement learning and agents, and little tools I build because I wish they already existed. I haven't settled on a research direction yet. For now, I'm learning what holds my attention, and why.
+Scroll to the bottom of the [archive](/en/archive/). It’s raining in the very first entry.
 
-## Competitions & algorithms
+In May 2025, just before we graduated from high school, we were each asked to send in a photo and a paragraph about coming of age for the yearbook.
 
-**Connect6.** In December 2025, during my first semester, I worked with teammates on a [Connect6 engine](/en/posts/connect6/) for the inaugural Beijing University Students' “AI+” Innovation Competition. We finished **third in the Connect6 track, within the First Prize award tier**. Our approach combined a policy–value network, Monte Carlo tree search (MCTS), and self-play. After the competition, we organized the training and evaluation code, browser-based play, and tools for reviewing games.
+One paragraph, they said. By the time I’d written about the rain, the cherry blossoms and the empty platform after the train had gone, I’d filled a whole page. I called it [*Silent Rain, Falling Blossoms*](/en/posts/rain-and-cherry-blossoms/).
 
-[Project and source code](/en/posts/connect6/) · [University report](https://ai.ruc.edu.cn/xwgg/xyxw/20260313001.html)
+## A team called “Enter text”
 
-**ICPC / CCPC.** I began competitive programming in 2026, and my team earned a **bronze medal at the 2026 CCPC Leshan contest**. During practice, I also put together a [C++ algorithm handbook](/en/posts/algorithm-notebook/) with Codex: templates, notes on their pitfalls, tests, and a version designed to be printed and taken to contests.
+In my first semester, a senior student and I built a program that plays [Connect6](/en/posts/connect6/). In December 2025, we entered it in the inaugural Beijing University Students’ “AI+” Innovation Competition. We placed **third in Connect6, in the First Prize tier**. The university [wrote about the competition](https://ai.ruc.edu.cn/xwgg/xyxw/20260313001.html).
 
-## Exploring models & agents
+And yes, we did fill in the team name field. We wrote “请输入文本.”
 
-Working with a senior student, I tried to [reproduce Sonata on Qwen3-8B](/en/posts/sonata-notes/): using hidden states to estimate how reliably the model could answer without extended reasoning, then deciding whether to enable thinking mode. I documented data collection, adapter training, and evaluation, though I don't yet have a complete final comparison.
+Here's what I like about Connect6. Apart from Black's opening move, you get to play two stones per turn. The first can look perfectly ordinary. Then the second lands, and suddenly you see what the first one was doing there.
 
-I've also experimented with agent benchmarks. In [Kaggriculture](/en/posts/kaggriculture-agent/), a two-player farming game, I tried rule-based policies, match evaluation, and behavior cloning. I built an early OpenClaw context-compression plugin, [lean-context](/en/posts/lean-context/), to reduce the weight of long tool outputs and carry useful task state forward. The prototype is unfinished and has been archived.
+To help the program spot those connections, we used a policy–value network to suggest moves and evaluate positions, then Monte Carlo tree search (MCTS) to look a few moves ahead. Its practice partner was itself. After the competition, I put together the code for training, evaluation, playing in a browser and replaying games.
 
-These projects have left me curious about how agents handle long tasks, how systems learn from experience, and what a model's reasoning costs.
+I started competing in ICPC and CCPC in 2026 and took home **bronze at CCPC Leshan**. While preparing, I worked with Codex on a [C++ algorithm handbook](/en/posts/algorithm-notebook/). Each entry includes the code, when it applies and the edge cases that are easy to miss. There's a print edition for contest day, too.
 
-## Tools, made out of necessity
+## How long is a problem worth thinking about?
 
-I wanted to turn an English homework video into text, so I made [Video Transcriber](/en/posts/video-transcriber/). When the third-party API I used with Claude Code didn't support web search, I wrote [Net Tools](/en/posts/claude-net-tools/). Later I built a [terminal status line](/en/posts/claude-statusline/) to keep context usage and token costs in view.
+In a contest, that's your call. Later, while working with a senior student to reproduce [Sonata](/en/posts/sonata-notes/) on Qwen3-8B, I came across a more precise version of the question. Before the model writes a single word, can its hidden states tell us how likely it is to get the answer right if it answers straight away?
 
-I also made [Heart Harbor](/en/posts/heart-harbor/), a small emotional-support website, for a freshman orientation course. Some of these projects are fairly complete; others are experiments I wanted to learn from. Each has its own notes and source links.
+When the odds are good enough, we could skip the extra reasoning. I've put together the data collection, adapter training and evaluation pipeline. I haven't finished the final comparisons yet.
 
-## Beyond the screen
+With an agent working on a long task, I find myself wondering something else. Dozens of tool calls later, out of all those lines that have scrolled past, which ones will it actually need for the next step?
 
-I like Muichiro Tokito, the Mist Hashira in *Demon Slayer*; Makoto Shinkai's *Your Name*, *Weathering with You*, *5 Centimeters per Second*, and *The Garden of Words*; as well as *Into the Forest of Fireflies' Light*, *Nailoong*, *SPY × FAMILY*, and *Sword Art Online*.
+I've run several agent benchmarks and built [lean-context](/en/posts/lean-context/), an OpenClaw plugin for compressing context. I archived it as an unfinished prototype. I also spent some time teaching an agent to farm in [Kaggriculture](/en/posts/kaggriculture-agent/). I wrote rules for it, tested them against an opponent, then tried letting it learn by imitating moves from previous games.
 
-My playlists tend to return to milet, Aimer, Stefanie Sun, David Tao, Hikaru Utada, Jay Chou, and Fish Leong.
+I want to learn more about reinforcement learning, agent memory and the cost of reasoning. If you asked me to pick just one to pursue, I wouldn't have an answer yet.
 
-[Films, music, and other favorites →](/en/favorites/)
+## It started with English homework
+
+All I wanted from [Video Transcriber](/en/posts/video-transcriber/) was a quick transcript of a video for English class. Once I had the text, I wanted to click a timestamp, hear the original and fix it as I listened. These days it can even recover a half-edited draft I forgot to save.
+
+Something similar happened with Claude Code. At the time, web search didn't work with the third-party API I was using, so I made [Net Tools](/en/posts/claude-net-tools/). Later I wanted to see my token usage and remaining context at a glance, so I wrote a [status line](/en/posts/claude-statusline/).
+
+[Heart Harbor](/en/posts/heart-harbor/) came from a different corner of my first year. It's a site about emotional companionship that I made for my freshman orientation course.
+
+## After the rain
+
+There's a line in that first essay about “the echo of bare feet stepping into rainwater beneath a garden pavilion.”
+
+It brings me back to the scene in [*The Garden of Words*](/en/favorites/works/garden/) where Yukino runs down the stairs without even stopping to put on her shoes. Their meetings in the garden always depended on rain. This time she doesn’t wait.
+
+My other Shinkai favorites are *Your Name*, *Weathering with You* and *5 Centimeters per Second*. A little further down the shelf you'll find *Into the Forest of Fireflies’ Light*, *SPY × FAMILY* and *Sword Art Online*. The face in my profile picture is Muichiro Tokito, the Mist Hashira from *Demon Slayer*.
+
+In my headphones you'll often find [milet](/en/favorites/music/milet/), [Aimer](/en/favorites/music/aimer/), Stefanie Sun, David Tao, Hikaru Utada, Jay Chou and Fish Leong.
+
+As for Nailoong, I suspect you've already met.
+
+[Browse my films and music →](/en/favorites/)

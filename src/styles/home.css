@@ -1,33 +1,9 @@
-.home-grid{grid-template-columns:minmax(0,1fr)!important;max-width:1120px}
-.home-grid>aside,.home-grid>#sidebar{display:none!important}
-.home-grid>main{grid-column:1/-1!important}
-.home-grid>.onload-animation:not(main):not(.footer){display:none!important}
+.home-overview { color:var(--home-ink); padding:0 16px 24px }
 .enable-banner:has(.home-overview) #banner-wrapper {
   width: min(calc(100% - 40px), 1056px);
   margin: 16px auto 0;
   border-radius: 4px 4px 0 0;
 }
-/* The album and the introduction share a paper ground. */
-body:has(.home-overview) {
-  --home-paper: #f9f7ef;
-  --home-ink: #203e40;
-  --home-muted: #435d5e;
-  --home-rule: #92764b45;
-  --home-gold: #ae8c55;
-  --home-seal: #a43e2f;
-  background: var(--home-paper);
-}
-.dark body:has(.home-overview) {
-  --home-paper: #152629;
-  --home-ink: #f1eadb;
-  --home-muted: #b9cccc;
-  --home-rule: #debe8845;
-  --home-gold: #c9a66c;
-  --home-seal: #ffa28c;
-}
-#main-panel:has(.home-overview) { background: var(--home-paper); }
-.home-overview { color: var(--home-ink); padding: 0 16px 24px; }
-
 body:has(.home-overview) sky-album {
   background: var(--home-paper);
   border-bottom: 1px solid var(--home-rule);

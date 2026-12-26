@@ -1,0 +1,89 @@
+---
+import { getSortedPosts } from '../utils/content-utils'
+import { formatDateToYYYYMMDD } from '../utils/date-utils'
+import { getPostUrlBySlug } from '../utils/url-utils'
+import EssayPreview from './EssayPreview.astro'
+import ArchiveIndex from './ArchiveIndex.astro'
+import NotebookArt from './NotebookArt.astro'
+import { getEntry, render } from 'astro:content'
+
+const headings = {
+  learning: ['知识笔记', 'Study notes'],
+  musings: ['随笔', 'Musings'],
+  archive: ['归档', 'Archive'],
+  friends: ['友链', 'Friends'],
+  about: ['关于我', 'About me'],
+}
+interface Props {
+  section: keyof typeof headings
+  english?: boolean
+}
+const { section, english = false } = Astro.props
+const [zh, en] = headings[section]
+const prefix = english ? '/en' : ''
+const posts = ['about', 'friends'].includes(section) ? [] : await getSortedPosts(english)
+const notes = posts.filter(p => ['论文复现', '学习笔记', 'Paper Reproduction', 'Study Notes'].includes(p.data.category ?? ''))
+const musings = posts.filter(p => p.data.category === (english ? 'Musings' : '随笔'))
+const about = section === 'about' ? await getEntry('spec', english ? 'about-en' : 'about') : undefined
+if (section === 'about' && !about) throw new Error('Missing about page')
+const letter = about && await render(about)
+const Content = letter?.Content
+const friends = [
+  {name: 'Nevertheless', domain: 'nevertheless.eu.cc', image: '/assets/nevertheless-shore.webp',
+   description: english ? 'Read the latest notes, draw a fortune, or send a cherry blossom postcard.' : '读读近况，抽一支签，寄一张樱花明信片。'},
+  {name: english ? 'Yaozhi Ye' : '叶耀之', domain: 'yeyaozhi.eu.cc', image: '/assets/friend-yeyaozhi.webp',
+   description: english ? 'Mathematics and intelligence, ink and landscapes.' : '数学与智能，笔墨与山水。'},
+  {name: "Yutong's Site", domain: 'www.lyt0112.com', image: 'https://www.lyt0112.com/favicon/favicon.svg',
+   description: 'My compass is curiosity.', avatar: true},
+]
+---
+<article class:list={['journal', 'journal-'+section]} data-pagefind-body>
+  {section !== 'about' && (
+    <header class="journal-head">
+      <h1>{english ? en : zh}</h1>
+      <span aria-hidden="true" lang={english ? 'zh-CN' : 'en'}>{english ? zh : en}</span>
+    </header>
+  )}
+  {section === 'learning' && notes.map(post => (
+    <a class="notebook" href={prefix + getPostUrlBySlug(post.slug)}>
+      <NotebookArt slug={post.slug} english={english} />
+      <div>
+        <div class="metadata"><span>{post.data.category}</span><time>{formatDateToYYYYMMDD(post.data.published)}</time></div>
+        <h2>{post.data.title}</h2>
+        <p>{post.data.description}</p>
+        <span class="journal-link">{english ? 'Read notes' : '阅读笔记'}　↗</span>
+      </div>
+    </a>
+  ))}
+  {section === 'musings' && musings.map(post => <EssayPreview post={post} english={english} />)}
+  {section === 'archive' && <ArchiveIndex posts={posts} english={english} />}
+  {section === 'friends' && (
+    <div class="correspondence">
+      {friends.map(friend => (
+        <a href={'https://'+friend.domain+'/'} target="_blank" rel="noopener noreferrer">
+          <div class:list={['postcard', {monogram: friend.avatar}]}>
+            {friend.avatar
+              ? <span class="friend-icon" style={{backgroundImage:'url('+friend.image+')'}}></span>
+              : <img src={friend.image} alt="" width="1280" height="800" />}
+          </div>
+          <div class="address">
+            <h2>{friend.name} <span aria-hidden="true">↗</span></h2>
+            <p>{friend.description}</p>
+            <small>{friend.domain.replace(/^www\./,'')}</small>
+          </div>
+        </a>
+      ))}
+    </div>
+  )}
+  {section === 'about' && Content && (
+    <div class="letter">
+      <aside>
+        <img src="/assets/muichiro-hero.png" alt={english?'Muichiro Tokito':'时透无一郎'} width="360" height="300"/>
+        <nav aria-label={english?'On this page':'本页目录'}>
+          {letter?.headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text.replace(/#$/, '')}</a>)}
+        </nav>
+      </aside>
+      <div class="letter-body"><Content /></div>
+    </div>
+  )}
+</article>

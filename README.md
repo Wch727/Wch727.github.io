@@ -30,7 +30,7 @@ pnpm preview
 | 站点名称、导航、头像和个人信息 | `src/config.ts` |
 | 项目、知识笔记和随笔正文 | `src/content/posts/` |
 | 关于我 | `src/content/spec/about.md` |
-| 知识笔记与随笔列表 | `src/pages/learning.astro`、`src/pages/essays.astro` |
+| 知识笔记与随笔列表 | `src/pages/learning.astro`、`src/pages/musings.astro` |
 | 喜欢的作品与独立介绍页 | `src/data/favorites.ts`、`src/data/work-details.ts`、`src/pages/favorites/works/` |
 | 歌手、喜欢的歌曲与独立介绍页 | `src/data/musicians.ts`、`src/data/favorite-songs.ts`、`src/pages/favorites/music/` |
 | 喜欢页总览 | `src/pages/favorites.astro` |

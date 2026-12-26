@@ -1,0 +1,57 @@
+---
+interface Props {scene:string; english?:boolean}
+const {scene,english=false}=Astro.props;
+const actions:Record<string,string[]> = {
+ 'your-name':['黄昏 → 星夜','Dusk → Night'],
+ weathering:['让天放晴','Bring out the sun','再下一场雨','Bring back rain'],
+ 'five-centimeters':['等一班电车','Call the train'],
+ garden:['轻点水面','Touch the water'],
+ fireflies:['聚拢萤火','Gather the lights'],
+ 'spy-family':['解密档案','Decode file','封存档案','Seal file'],
+ sao:['连接世界','Link start','断开连接','Disconnect'],
+ nailoong:['戳个泡泡','Pop a bubble'],
+ mist:['拨开雾气','Part the mist']
+}
+const labels=actions[scene], i=Number(english)
+const pictures:Record<string,string>={'your-name':'your-name-dusk',weathering:'after-rain',garden:'essay-garden','five-centimeters':'essay-platform',fireflies:'essay-garden',sao:'song-scenes/aimer-polaris'}
+---
+<film-scene data-scene={scene}>
+  {pictures[scene] && <img class="land" src={'/assets/'+pictures[scene]+'.webp'} alt="" fetchpriority="high" />}
+  {scene==='spy-family' && <strong aria-hidden="true">MISSION<br/>STRIX</strong>}
+  <canvas aria-hidden="true"></canvas>
+  <slot/>
+  {scene==='your-name' ?
+    <label>{labels[i]}<input type="range" min="0" max="100" value="0"/></label> :
+    <button type="button" data-alt={labels[i+2]}>{labels[i]}</button>}
+</film-scene>
+<script>
+  import './film-effects';
+</script>
+<style>
+film-scene{display:grid;align-items:center;position:relative;isolation:isolate;aspect-ratio:2.05;background:#132343;--night:0;--px:72%;--py:48%}
+.land,canvas,film-scene::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.land{z-index:-4;object-position:59% center;filter:brightness(calc(1 - var(--night)*.5)) hue-rotate(calc(var(--night)*26deg))}
+canvas{z-index:-2}
+film-scene::after{content:'';z-index:-1;background:linear-gradient(90deg,#05163499,transparent 72%),linear-gradient(transparent 70%,#08183288)}
+button,label{position:absolute;top:6%;right:4%;padding:8px 17px;border:1px solid #ffffff80;border-radius:30px;background:#07193988;color:white;font:14px/1.6 'Instrument Sans',sans-serif;cursor:pointer;backdrop-filter:blur(9px);display:flex;align-items:center;gap:12px}
+input{width:96px;accent-color:#ffb59e;cursor:ew-resize}
+button:hover{background:#142638dd}
+[data-scene=weathering] .land{filter:brightness(.64) saturate(.55);transition:filter 1.2s}
+[data-scene=weathering].active .land{filter:brightness(1.18) saturate(1.25)}
+[data-scene=fireflies] .land{filter:brightness(.31) hue-rotate(65deg)}
+[data-scene=spy-family]{background:repeating-linear-gradient(120deg,#284945 0 11%,#32605a 11% 22%);overflow:hidden}
+strong{position:absolute;right:5%;font:900 clamp(40px,8vw,128px)/.87 monospace;color:#ffb9bb;transform:rotate(-12deg);filter:blur(12px);transition:.6s;z-index:-3}
+.active strong{filter:none}
+[data-scene=nailoong]{background:linear-gradient(122deg,#f18a38,#ffcd56 58%,#fff4ba)}
+[data-scene=nailoong]::after{background:linear-gradient(90deg,#87341288,transparent)}
+[data-scene=mist]{aspect-ratio:auto;overflow:hidden;border-radius:7px}
+[data-scene=mist]::after{z-index:1;background:radial-gradient(ellipse at var(--px) var(--py),transparent 12%,#b8e5df55 43%,#dfedeed9),linear-gradient(20deg,#bde4e3aa,transparent 55%);transition:opacity .5s}
+[data-scene=mist].active::after{opacity:0}
+[data-scene=mist] button{top:auto;bottom:6%;left:4%;right:auto;z-index:2;font-size:12px;padding:4px 11px}
+@media(max-width:700px){
+ film-scene{aspect-ratio:.94}
+ .land{object-position:71% center}
+ strong{top:26%}
+}
+@media(prefers-reduced-motion:reduce){film-scene *{transition:none!important}}
+</style>

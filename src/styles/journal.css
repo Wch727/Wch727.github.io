@@ -1,0 +1,236 @@
+/* Common paper and ink, including the persistent navigation between Swup visits. */
+body {
+  --home-paper: #f9f7ef;
+  --home-ink: #203e40;
+  --home-muted: #435d5e;
+  --home-rule: #92764b45;
+  --home-gold: #ae8c55;
+  --home-seal: #a43e2f;
+  --book: 'EB Garamond','LXGW WenKai Screen','Noto Serif SC',serif;
+  --caption: 'Instrument Sans','Noto Sans SC',sans-serif;
+  --page-bg: var(--home-paper);
+  background: var(--home-paper);
+}
+.dark body {
+  --home-paper: #152629;
+  --home-ink: #f1eadb;
+  --home-muted: #b9cccc;
+  --home-rule: #debe8845;
+  --home-gold: #c9a66c;
+  --home-seal: #ffa28c;
+}
+#main-panel { background:var(--home-paper) }
+#top-row,#navbar-wrapper,#navbar,.journal,.colophon { color:var(--home-ink) }
+#navbar > .card-base {
+  background:var(--home-paper);
+  box-shadow:none;
+  border-radius:0;
+  border-bottom:1px solid var(--home-rule);
+  padding:0;
+  width:min(1056px,calc(100% - 8px));
+}
+#navbar .btn-plain { color:var(--home-ink); background:none }
+#navbar .btn-plain:hover,#navbar a[aria-current],#nav-menu-panel a[aria-current] div { color:var(--home-seal) }
+#navbar > .card-base > a:first-child { padding:0 }
+.site-name { display:flex; align-items:center; gap:9px; font:500 29px/1 var(--book); letter-spacing:-.035em }
+#navbar .site-links a { position:relative; padding-inline:clamp(10px,1.32vw,20px); font-weight:400 }
+#navbar .site-links a[aria-current]::after {
+  content:""; position:absolute; bottom:0; width:5px; height:5px;
+  background:currentColor; transform:rotate(45deg)
+}
+#navbar #light-dark-panel { right:0 }
+@media (min-width:1024px) and (max-width:1140px) {
+  #navbar .site-links a { padding-inline:10px }
+}
+#navbar #search-bar {
+  background:transparent; border-bottom:1px solid var(--home-rule);
+  border-radius:0; height:35px; margin-left:10px
+}
+#navbar #search-bar:focus-within { border-color:var(--home-seal) }
+#navbar #search-bar input { color:var(--home-ink); width:clamp(102px,10vw,140px); padding-left:29px }
+#navbar #search-bar svg { color:var(--home-muted); margin-left:2px }
+#navbar #search-bar input::placeholder { color:var(--home-muted) }
+#navbar .float-panel {
+  --float-panel-bg:var(--home-paper); --card-bg:var(--home-paper); --primary:var(--home-seal);
+  border:1px solid var(--home-rule); border-radius:6px;
+}
+.colophon {
+  max-width:1056px; margin:64px auto 0; padding:22px 0 72px;
+  border-top:1px solid var(--home-rule); display:flex; justify-content:space-between;
+  flex-wrap:wrap; gap:12px; font:13px/1.6 var(--caption); color:var(--home-muted)
+}
+#top-row:has(:is(#search-panel,#nav-menu-panel,#light-dark-panel):not(.float-panel-closed)) { z-index:90 }
+.colophon a:hover,.journal a:hover h2 { color:var(--home-seal) }
+:is(.journal, .colophon, #navbar) :is(a,button,summary):focus-visible {
+  outline:2px solid var(--home-seal); outline-offset:3px
+}
+
+/* The grid stays mounted across visits, so use the current main content. */
+#main-grid:has(.home-overview,.journal,.note-contents,.favorites-journal) { grid-template-columns:minmax(0,1fr); max-width:1120px }
+#main-grid:has(.home-overview,.journal,.note-contents,.favorites-journal) > #sidebar { display:none }
+#main-grid:has(.home-overview,.journal,.note-contents,.favorites-journal) > main { grid-column:1/-1 }
+body:has(.journal,.note-contents) #banner-wrapper { display:none }
+body:has(.journal) #main-panel { padding-top:0 }
+.journal {
+  width:min(calc(100% - 40px),1000px);
+  margin:clamp(32px,5.2vw,80px) auto 0;
+  font:400 17px/1.95 var(--book);
+  overflow-wrap:anywhere;
+}
+.journal-head { display:flex; align-items:baseline; gap:20px; margin-bottom:clamp(24px,4vw,46px) }
+.journal-head::after { content:''; flex:1; height:1px; background:var(--home-rule); align-self:center }
+.journal h1 { font:400 clamp(33px,4vw,52px)/1.2 var(--book); letter-spacing:.02em }
+.journal-head span { color:var(--home-seal); font:italic 22px/1.2 var(--book) }
+.journal-head span[lang=zh-CN] { font-style:normal; font-size:18px }
+
+/* Study notes */
+.notebook {
+  display:grid; grid-template-columns:32% 1fr; gap:clamp(24px,5vw,70px);
+  align-items:center; padding:6px 0 36px
+}
+.notebook + .notebook { border-top:1px solid var(--home-rule); padding-top:36px }
+.diagram {
+  --diagram-paper:color-mix(in srgb,var(--home-paper),var(--home-gold) 9%);
+  color:var(--home-muted); border:1px solid var(--home-rule);
+  background:linear-gradient(90deg,#94835d10 1px,transparent 1px),linear-gradient(#94835d10 1px,transparent 1px),var(--diagram-paper);
+  background-size:17px 17px
+}
+.diagram svg { width:100%; font-family:var(--book) }
+.notebook h2 { font:400 clamp(28px,3vw,39px)/1.2 var(--book); margin:.25em 0; hyphens:auto }
+.notebook p { color:var(--home-muted); line-height:1.75 }
+.metadata,.journal-link { font:500 13px/1.5 var(--caption); color:var(--home-seal) }
+.metadata { display:flex; align-items:center; gap:14px }
+.metadata time { color:var(--home-muted); font-variant-numeric:tabular-nums }
+.journal-link { display:inline-block; margin-top:15px }
+
+/* Year index */
+archive-index { display:block }
+archive-index nav { display:flex; flex-wrap:wrap; gap:6px 20px; margin-bottom:26px; font:14px/2 var(--caption) }
+archive-index nav a { border-bottom:1px solid transparent }
+archive-index nav a[aria-current],archive-index a:hover,.query { color:var(--home-seal); border-color:currentColor }
+archive-index section:not([hidden]) { display:grid; grid-template-columns:18% minmax(0,1fr); border-top:1px solid var(--home-rule); padding:20px 0 }
+archive-index h2 { font:400 clamp(36px,4.7vw,58px)/1.1 var(--book) }
+archive-index li+li { border-top:1px dotted var(--home-rule) }
+archive-index li a { display:grid; grid-template-columns:84px 1fr auto; gap:12px; align-items:baseline; padding:14px 0; font-size:21px; line-height:1.4 }
+archive-index time,archive-index small { color:var(--home-muted); font:13px/1.6 var(--caption); font-variant-numeric:tabular-nums }
+archive-index a:hover time { color:inherit }
+
+/* A letter and its margin */
+.letter { display:grid; grid-template-columns:22% minmax(0,1fr); gap:8%; align-items:start }
+.letter aside img { width:82%; aspect-ratio:1; object-fit:cover; object-position:70% center; padding:5px; border:1px solid var(--home-gold); border-radius:50% }
+.letter nav { display:grid; gap:9px; margin-top:36px; color:var(--home-muted); font:15px/1.65 var(--book) }
+.letter nav a { border-bottom:1px solid var(--home-rule); padding-bottom:9px }
+.letter nav a:hover,.letter-body a { color:var(--home-seal) }
+.letter-body a { text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--home-gold) }
+.letter-body h1 { margin:0 0 28px }
+.letter-body h2 { font:400 clamp(23px,3vw,30px)/1.5 var(--book); margin:1.8em 0 .75em; padding-top:.8em; border-top:1px solid var(--home-rule); scroll-margin-top:90px }
+.letter-body p { margin:.95em 0; font-size:18px; line-height:2 }
+.letter-body .anchor { display:none }
+
+/* Friends */
+.correspondence { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(20px,3vw,38px) }
+.correspondence a { display:flex; flex-direction:column; border-bottom:1px solid var(--home-rule) }
+.postcard { padding:7px; border:1px solid var(--home-rule); background:color-mix(in srgb,var(--home-paper),white 10%) }
+.postcard img { display:block; width:100%; aspect-ratio:1.6; object-fit:cover }
+.postcard.monogram { display:grid; position:relative; isolation:isolate }
+.friend-icon {
+  display:block; aspect-ratio:1.6;
+  background-position:center; background-repeat:no-repeat; background-size:80px 80px;
+}
+.postcard.monogram::before {
+  content:""; position:absolute; inset:7px; z-index:-1;
+  background:repeating-linear-gradient(-45deg,#7b9dbc10 0 1px,transparent 1px 5px),color-mix(in srgb,var(--home-paper),#7b9dbc 12%)
+}
+.postcard.monogram::after {
+  content:""; position:absolute; z-index:-1; place-self:center; width:44px; height:44px;
+  transform:rotate(45deg); background:#003964; border:5px solid #99d8ff;
+}
+.address { flex:1; display:flex; flex-direction:column; padding:20px 2px }
+.address h2 { display:flex; align-items:center; justify-content:space-between; font:400 29px/1.35 var(--book) }
+.address h2 span { font-size:20px; color:var(--home-seal) }
+.address p { margin:8px 0 22px; color:var(--home-muted); line-height:1.65 }
+.address small { margin-top:auto; font:13px/1.5 var(--caption); color:var(--home-seal) }
+#main-grid .journal .essay-preview { background:transparent; border-radius:0; color:var(--home-ink); border:none }
+#main-grid .journal .essay-preview img { border-radius:3px }
+#main-grid .journal .essay-preview-text { padding:28px 0 }
+#main-grid .journal .essay-preview :is(time,.essay-preview-read) { color:var(--home-seal) }
+
+@media (max-width:800px) {
+  .site-name { font-size:25px; gap:6px }
+  .site-name svg { width:27px }
+  #navbar > .card-base { width:calc(100% - 28px) }
+  #navbar #language-switch { padding-inline:4px }
+  .letter { display:block }
+  body:has(.journal,.note-contents) #mascot-pat { scale:.62; transform-origin:right bottom }
+  archive-index nav { gap:5px 16px }
+  .letter aside img { float:right; width:clamp(64px,16vw,115px); margin:0 0 12px 14px }
+  .letter nav { display:none }
+  .letter-body h1 { padding-top:8px; font-size:clamp(26px,5vw,34px) }
+  .letter-body p { font-size:17px }
+  .notebook { grid-template-columns:1fr; gap:20px }
+  .diagram { display:grid; place-items:center }
+  .diagram svg { max-width:300px }
+  .correspondence { grid-template-columns:1fr; gap:32px }
+  .correspondence a { max-width:480px; margin:auto; width:100% }
+  .address { padding:14px 0 }
+  .address p { margin-bottom:12px }
+  archive-index section:not([hidden]) { grid-template-columns:1fr }
+  archive-index li a { grid-template-columns:60px 1fr; gap:3px 10px; font-size:19px }
+  archive-index li small { grid-column:2; font-size:12px }
+  .colophon { margin:36px 20px 0; font-size:12px; gap:8px }
+  .colophon > span:nth-child(2) { order:3; width:100% }
+}
+@media (max-width:380px) {
+  #navbar :is(#nav-menu-switch,#search-switch,#scheme-switch) { width:32px }
+  .site-name svg { display:none }
+  .journal-head { gap:12px }
+}
+
+archive-index details { margin:-12px 0 20px; font:14px/2 var(--caption); color:var(--home-muted) }
+archive-index summary { cursor:pointer; width:fit-content }
+archive-index details div { display:flex; flex-wrap:wrap; gap:3px 18px; padding:10px 0 3px }
+#main-grid .favorites-journal {
+  --journal-ink:var(--home-ink); --journal-rule:var(--home-rule); --journal-muted:var(--home-muted);
+  background:none; border-radius:0; padding-inline:clamp(20px,3vw,42px);
+}
+#main-grid .favorites-journal header small { color:var(--home-seal) }
+
+/* Keep the actual writing above the fold on project pages. */
+#main-grid:has(.note-contents) #content-wrapper {
+  max-width:870px; margin:auto; padding-inline:clamp(18px,4vw,36px);
+  --primary:var(--home-seal); --line-divider:var(--home-rule);
+  --btn-regular-bg:color-mix(in srgb,var(--home-paper),var(--home-gold) 11%);
+  --btn-content:var(--home-ink)
+}
+#main-grid:has(.note-contents) :is(#post-container,.english-reading) {
+  --en-ink:var(--home-ink); --en-muted:var(--home-muted); background:transparent;
+  color:var(--home-ink); padding:0; border-radius:0; overflow-wrap:anywhere
+}
+#main-grid:has(.note-contents) :is([data-pagefind-meta="title"],.english-reading h1) {
+  font:400 clamp(31px,4.6vw,53px)/1.2 var(--book);
+  color:var(--home-ink); margin-block:12px 16px
+}
+#main-grid:has(.note-contents) [data-pagefind-meta="title"]::before { display:none }
+#main-grid:has(.note-contents) #post-container > div:first-child,
+#main-grid:has(.note-contents) #post-container .text-50 { color:var(--home-muted) }
+#main-grid:has(.note-contents) #post-container > div:first-child,
+#main-grid:has(.note-contents) #post-container .meta-icon { font-family:var(--caption) }
+#main-grid:has(.note-contents) #post-container .meta-icon { color:var(--home-seal); background:none; width:auto }
+#main-grid:has(.note-contents) .btn-card { background:transparent; border-top:1px solid var(--home-rule); border-radius:0 }
+#main-grid:has(.note-contents) .custom-md { --tw-prose-body:var(--home-ink); --tw-prose-headings:var(--home-ink) }
+#main-grid:has(.note-contents) .custom-md :is(h2,h3) { font-family:var(--book); font-weight:500 }
+.note-contents {
+  display:flex; align-items:baseline; flex-wrap:wrap; position:relative; gap:10px;
+  justify-content:space-between; margin:15px 0 30px; padding-bottom:12px;
+  border-bottom:1px solid var(--home-rule); font:15px/1.7 var(--caption); color:var(--home-seal)
+}
+.note-contents summary { cursor:pointer }
+.note-contents ol {
+  position:absolute; right:0; top:100%; width:min(100%,420px); z-index:20;
+  background:var(--home-paper); border:1px solid var(--home-rule); padding:14px 22px 14px 44px;
+  box-shadow:0 14px 28px #132f3620; max-height:52vh; overflow:auto;
+  list-style:decimal-leading-zero; color:var(--home-ink); overflow-wrap:anywhere
+}
+.note-contents li::marker { color:var(--home-gold); font-size:12px }
+.note-contents li a { display:block; padding-block:5px }
+.note-contents a:hover { text-decoration:underline; text-underline-offset:4px }

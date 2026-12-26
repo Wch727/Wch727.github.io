@@ -25,20 +25,7 @@
   color: var(--en-muted);
 }
 
-.english-lead { margin: .8rem 0 1.2rem; color: var(--en-muted); }
-.english-post-list { list-style: none; padding: 0; margin: 0; }
-.english-post-list li { padding: 1.05rem 0; border-top: 1px solid var(--line-divider); }
-.english-post-list h2, .english-friends h2 { font-size: 1.45rem; overflow-wrap: anywhere; }
-.english-post-list h2 a:hover, .english-friends a:hover h2 { text-decoration: underline; }
-.english-friends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.english-friends a { border-radius: .8rem; border: 1px solid var(--line-divider); overflow: hidden; }
-.english-friends img { width: 100%; height: auto; }
-.english-friends a > div { padding: .75rem 1rem 1rem; }
 .english-reading .essay-story { font-family: 'EB Garamond', Georgia, serif; }
-
-@media (max-width: 600px) {
-  .english-friends { grid-template-columns: 1fr; }
-}
 
 /* Text outside Markdown's prose-invert wrapper must respond to the site theme too. */
 .dark .english-reading {

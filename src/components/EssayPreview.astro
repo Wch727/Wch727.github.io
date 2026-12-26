@@ -26,7 +26,7 @@ const href = (english ? '/en' : '') + getPostUrlBySlug(post.slug);
     <time datetime={published.toISOString()}>{date}</time>
     {compact ? <h3>{title}</h3> : <h2>{title}</h2>}
     <p>{description}</p>
-    <span class="essay-preview-read">{english ? 'Read the essay' : '读这篇随笔'} <span aria-hidden="true">↗</span></span>
+    <span class="essay-preview-read">{english ? 'Read on' : '读这篇随笔'} <span aria-hidden="true">↗</span></span>
   </div>
 </a>
 
