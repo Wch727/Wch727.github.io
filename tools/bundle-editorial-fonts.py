@@ -7,6 +7,7 @@ characters based on what currently appears in the site's posts.
 """
 from __future__ import annotations
 
+import sys
 import hashlib
 import re
 import shutil
@@ -31,6 +32,12 @@ def fetch(url: str) -> bytes:
 
 
 def main() -> None:
+    if "--if-missing" in sys.argv:
+        css_path = DEST / "lxgwwenkaiscreen" / "result.css"
+        if css_path.is_file() and all((DEST / name).is_file() for name in ("eb-garamond-variable.ttf","eb-garamond-OFL.txt","lxgw-wenkai-screen-OFL.txt")):
+            urls = re.findall(r"url\(([^)]+)", css_path.read_text(encoding="utf-8"))
+            if urls and all((css_path.parent / url.strip(" '\"")).is_file() for url in urls):
+                return
     DEST.mkdir(parents=True, exist_ok=True)
     eb_url = (
         f"https://raw.githubusercontent.com/google/fonts/{EB_REPOSITORY_REVISION}"
@@ -47,16 +54,14 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory(prefix="wenkai-font-bundle-") as temp:
         result = subprocess.run(
-            ["npm", "pack", WENKAI_PACKAGE, "--silent", "--pack-destination", temp],
+            [shutil.which("npm") or "npm", "pack", WENKAI_PACKAGE, "--silent", "--pack-destination", temp],
             capture_output=True, text=True, check=True
         )
         packs = list(Path(temp).glob("*.tgz"))
         if len(packs) != 1:
             raise RuntimeError(f"Expected one npm package tarball, found {packs}; {result.stdout}")
         target = DEST / "lxgwwenkaiscreen"
-        if target.exists():
-            shutil.rmtree(target)
-        target.mkdir(parents=True)
+        target.mkdir(parents=True, exist_ok=True)
         prefix = "package/lxgwwenkaiscreen/"
         copied = 0
         with tarfile.open(packs[0], "r:gz") as archive:

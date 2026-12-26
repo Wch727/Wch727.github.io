@@ -1,4 +1,5 @@
 ---
+import RecordShelf from '../components/RecordShelf.astro'
 import FilmShelf from "../components/FilmShelf.astro";
 import MainGridLayout from '../layouts/MainGridLayout.astro';
 import { favorites } from '../data/favorites';
@@ -10,14 +11,7 @@ import '../styles/favorites-journal.css';
     <FilmShelf  />
     <section id="music" class="journal-section journal-music" aria-labelledby="journal-music-title">
       <div class="journal-section-heading"><h2 id="journal-music-title">音乐</h2><span>07</span></div>
-      <div class="journal-musician-grid">
-        {musicians.map(artist => (
-          <a class="journal-musician" href={artist.href} aria-label={`查看${artist.name}`}>
-            <img src={artist.photo} alt={`${artist.name}照片`} width="700" height="875" loading="lazy" decoding="async" />
-            <span>{artist.name}</span>
-          </a>
-        ))}
-      </div>
+      <RecordShelf />
     </section>
     <section class="journal-character" aria-label="喜欢的角色">
       <div class="mist"><img src="/assets/muichiro-hero.png" alt="时透无一郎插画" width="1536" height="1024" loading="lazy" /></div>

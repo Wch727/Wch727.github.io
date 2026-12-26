@@ -75,6 +75,13 @@ const friends = [
       ))}
     </div>
   )}
+  {section === 'friends' && <site-card lang={english?'en':'zh'}>
+    <img src="/assets/muichiro-hero.png" width="88" height="88" alt=""/>
+    <div><strong>Wangles</strong><br/><a href="https://wch727.github.io/">wch727.github.io</a></div>
+    <button>{english?'Copy avatar URL':'复制头像地址'}</button>
+    <button>{english?'Copy site info':'复制站点信息'}</button>
+    <output aria-live="polite"></output>
+  </site-card>}
   {section === 'about' && Content && (
     <div class="letter">
       <aside>

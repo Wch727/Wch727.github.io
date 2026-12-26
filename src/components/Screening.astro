@@ -14,6 +14,7 @@ const pet=slug==='nailoong'
     <img src={images[0]} alt={name} referrerpolicy="no-referrer" data-backup={work.cover}/>
     {pet && <button class="pat" aria-label={english?'Pat Nailoong':'摸摸奶龙'}><span aria-live="polite" data-lines={english?'Pat me!|Did you bring snacks?|Five more minutes…|One more hug!':'摸摸我！|带好吃的了吗？|再睡五分钟嘛…|再抱一下！'}>{english?'Pat me!':'摸摸我！'}</span></button>}
   </div>
+  <div class="frame-count"><button aria-label={english?'Previous':'上一帧'}>←</button><output>01 / {String(images.length).padStart(2,'0')}</output><button aria-label={english?'Next':'下一帧'}>→</button></div>
   <div class="strip">
     {images.map((src,i)=><button aria-pressed={i===0} aria-label={name+' '+(i+1)}><img src={src} referrerpolicy="no-referrer" alt=""/></button>)}
   </div>
@@ -31,9 +32,16 @@ class StillGallery extends HTMLElement {
   const large=this.querySelector('img')!
   const buttons=[...this.querySelectorAll<HTMLButtonElement>('.strip button')]
   const show=(i:number)=>{
+   this.querySelector('output')!.value=String(i+1).padStart(2,'0')+' / '+String(buttons.length).padStart(2,'0')
    large.src=buttons[i].querySelector('img')!.src
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
   }
+  this.querySelectorAll<HTMLButtonElement>('.frame-count button').forEach((b,i)=>b.onclick=()=>{
+    const available=buttons.filter(x=>!x.hidden)
+    if(!available.length)return
+    const current=available.findIndex(x=>x.getAttribute('aria-pressed')==='true')
+    available[(current+(i?1:-1)+available.length)%available.length].click()
+  })
   const fallback=()=>{if(large.getAttribute('src')!==large.dataset.backup)large.src=large.dataset.backup!}
   large.onerror=fallback
   if(large.complete&&!large.naturalWidth)fallback()

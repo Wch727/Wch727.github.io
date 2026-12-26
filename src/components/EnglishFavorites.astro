@@ -1,4 +1,5 @@
 ---
+import RecordShelf from '../components/RecordShelf.astro'
 import FilmShelf from "../components/FilmShelf.astro";
 import { favorites } from "../data/favorites";
 import { musicians } from "../data/musicians";
@@ -18,14 +19,7 @@ const artist = kind === "music" ? musicians.find(item => item.slug === slug) : u
     <FilmShelf english />
     <section id="music" class="journal-section journal-music" aria-labelledby="en-music">
       <div class="journal-section-heading"><h2 id="en-music">Music</h2><span>{musicians.length}</span></div>
-      <div class="journal-musician-grid">
-        {musicians.map(item => (
-          <a class="journal-musician" href={`/en${item.href}`}>
-            <img src={item.photo} alt={`Photo of ${artistNamesEn[item.slug]}`} width="700" height="875" loading="lazy" />
-            <span>{artistNamesEn[item.slug]}</span>
-          </a>
-        ))}
-      </div>
+      <RecordShelf english/>
     </section>
     <section class="journal-character" aria-label="Favorite character">
       <div class="mist"><img src="/assets/muichiro-hero.png" alt="Illustration of Muichiro Tokito" width="1536" height="1024" loading="lazy" /></div>

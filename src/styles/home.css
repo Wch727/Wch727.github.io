@@ -74,7 +74,7 @@ sky-album{display:block;background:var(--card-bg)}
 .sky-choices button[data-current]{font-weight:600}
 .sky-choices button[data-auto]{color:var(--primary);font-family:'Instrument Sans','Noto Sans SC',sans-serif;font-size:13px}
 @media(max-width:550px){
-  .sky-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .sky-choices{display:flex;gap:0}
   .sky-choices button{font-size:14px}
 }
 .sky-choices button{position:relative;min-height:44px;color:var(--btn-content);font:400 clamp(12px,1.4vw,16px)/1.4 'EB Garamond','LXGW WenKai Screen',serif}

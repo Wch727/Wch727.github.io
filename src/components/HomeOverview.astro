@@ -12,8 +12,8 @@ const all = await getSortedPosts(english);
 const featuredProjects = ['connect6', 'algorithm-notebook'];
 const order = [
   ...featuredProjects,
-  'video-transcriber',
   'claude-statusline',
+  'video-transcriber',
   'claude-net-tools',
   'loopvl-local-deploy',
   'kaggriculture-agent',
@@ -22,7 +22,7 @@ const order = [
 const projects = order
   .map(slug => all.find(post => post.slug === slug))
   .filter(post => post !== undefined);
-const featuredCount = projects.filter(post => featuredProjects.includes(post.slug)).length;
+
 const openSourceNote = all.find(post => post.slug === 'computer-apply');
 const noteCategories = english ? ['Paper Reproduction', 'Study Notes'] : ['论文复现', '学习笔记'];
 const notes = all.filter(p => noteCategories.includes(p.data.category || ''));
@@ -62,7 +62,7 @@ const essay = all.find(p => p.slug === 'rain-and-cherry-blossoms');
     </div>
     <a class="home-portrait" href={`${prefix}/about/`} aria-label={english ? 'About Wangles' : '关于 Wangles'}><img src="/assets/muichiro-hero.png" alt={english ? 'Illustration of Muichiro Tokito' : '时透无一郎插画'} width="360" height="300" /></a>
   </header>
-  <nav class="home-contents" aria-label={english ? 'On this page' : '首页内容'}><a href="#projects">{english ? 'Projects' : '项目'} <span>↓</span></a><a href="#writing">{english ? 'Writing' : '笔记与随笔'} <span>↓</span></a><a href="#favorites">{english ? 'Favorites' : '喜欢的作品'} <span>↓</span></a><a href="#after-hours">{english ? "Daily film" : "今日放映"} <span>↓</span></a></nav>
+  <nav class="home-contents" aria-label={english ? 'On this page' : '首页内容'}><a href="#projects">{english ? 'Projects' : '项目'} <span>↓</span></a><a href="#writing">{english ? 'Writing' : '笔记与随笔'} <span>↓</span></a><a href="#favorites">{english ? 'Favorites' : '喜欢的作品'} <span>↓</span></a><a href="#after-hours">{english ? "Daily film" : "今日放映"} <span>↓</span></a><a href="#footprints">{english?'Footprints':'足迹'} <span>↓</span></a>{(import.meta.env.DEV || import.meta.env.PUBLIC_LETTER_ENDPOINT) && <a href="#letters">{english?'Leave a note':'留言'} <span>↓</span></a>}</nav>
   <section id="projects" class="home-projects" aria-labelledby="home-project-title">
     <div class="home-section-heading"><h2 id="home-project-title">{english ? 'Projects' : '项目'}</h2><a href={`${prefix}/archive/`}>{english ? 'All posts ↗' : '全部文章 ↗'}</a></div>
     <div class="home-project-grid">
@@ -71,12 +71,12 @@ const essay = all.find(p => p.slug === 'rain-and-cherry-blossoms');
         const featured = featuredProjects.includes(post.slug);
         return (
           <>
-            {index === featuredCount && (
-              <div class="home-project-break">
-                <span>{english ? 'Other projects' : '其他项目'}</span>
-              </div>
+            {index === 4 && (
+              <button class="home-project-break" aria-expanded="false" onclick="this.setAttribute('aria-expanded',String(this.getAttribute('aria-expanded')!=='true'))">
+                <span>{english ? 'Other projects' : '其他项目'} · {projects.length-4}</span>
+              </button>
             )}
-            <article class:list={['home-project', {
+            <article data-extra={index>=4?"yes":"no"} class:list={['home-project', {
             'home-project-featured': featured,
             'home-project-compact': !featured,
           }]}>
@@ -88,6 +88,7 @@ const essay = all.find(p => p.slug === 'rain-and-cherry-blossoms');
             <div class="home-project-body">
               <h3><a href={postUrl(post.slug)}>{post.data.title}</a></h3>
               <p>{post.data.description}</p>
+              {index<4 && <a class="try-demo" href={postUrl(post.slug)+'#lab'}>{(english?['Play Connect6','Trace algorithms','Try the status line','Preview subtitles']:['来下一局','推演三种算法','看终端输出','校对字幕'])[index]} →</a>}
             </div>
             </article>
           </>

@@ -33,16 +33,48 @@ const hide = english ? "Hide Nailoong" : "收起奶龙";
     const move = () => {if(!frame)frame=requestAnimationFrame(tick)};
     const setHidden = (hidden:boolean) => {companion.hidden=hidden;restore.hidden=!hidden;try{localStorage.setItem(storageKey,String(hidden))}catch{};if(hidden){cancelAnimationFrame(frame);frame=0;companion.classList.remove('is-moving')}};
     try {setHidden(localStorage.getItem(storageKey)==='true')}catch{}
-    draw();
+    const pat=companion.querySelector<HTMLButtonElement>('#mascot-pat')!
+    pat.style.touchAction='none'
+    pat.querySelector('img')!.draggable=false
+    let pinned=false,drag=false,px=0,py=0,ox=0,oy=0
+    const key='wangles-pet-position'
+    const place=()=>{
+      try{
+        const stored=JSON.parse(localStorage.getItem(key)||'null')
+        pinned=Array.isArray(stored)
+        x=targetX=clamp(pinned?stored[0]*innerWidth:innerWidth-92,innerWidth-90)
+        y=targetY=clamp(pinned?stored[1]*innerHeight:innerHeight-108,innerHeight-98)
+        draw()
+      }catch{draw()}
+    }
+    place()
+    pat.onpointerdown=e=>{drag=false;px=e.clientX;py=e.clientY;ox=x;oy=y;targetX=x;targetY=y;pat.setPointerCapture(e.pointerId)}
+    pat.onpointermove=e=>{
+      if(!pat.hasPointerCapture(e.pointerId)||Math.hypot(px-e.clientX,py-e.clientY)<6)return
+      drag=pinned=true
+      x=targetX=clamp(ox+e.clientX-px,innerWidth-90)
+      y=targetY=clamp(oy+e.clientY-py,innerHeight-98)
+      draw()
+    }
+    pat.onpointerup=()=>{if(drag)try{localStorage.setItem(key,JSON.stringify([x/innerWidth,y/innerHeight]))}catch{}}
+    const night=new Date().getHours()<6||new Date().getHours()>=23
+    companion.classList.toggle('asleep',night)
     window.addEventListener('pointermove',event=>{
-      if(!canFollow() || companion.hidden)return;
+      if(pinned||night||innerWidth<801||document.querySelector('#post-container,.english-reading')||!canFollow() || companion.hidden)return;
       if(event.target instanceof Element && event.target.closest('#nailoong-companion')){targetX=x;targetY=y;return;}
       targetX=clamp(event.clientX+30,innerWidth-95);targetY=clamp(event.clientY+32,innerHeight-100);move();
     },{passive:true});
-    window.addEventListener('resize',()=>{targetX=x=clamp(innerWidth-100,innerWidth-95);targetY=y=clamp(innerHeight-115,innerHeight-100);draw()},{passive:true});
+    window.addEventListener('resize',place,{passive:true});
     document.querySelector('#mascot-hide')?.addEventListener('click',()=>setHidden(true));
-    restore.addEventListener('click',()=>{targetX=x=innerWidth-100;targetY=y=innerHeight-115;draw();setHidden(false)});
+    restore.addEventListener('click',()=>{try{localStorage.removeItem(key)}catch{};place();setHidden(false)});
     let greetingTimer:number;
-    document.querySelector('#mascot-pat')?.addEventListener('click',()=>{greeting.hidden=false;companion.classList.add('is-happy');clearTimeout(greetingTimer);greetingTimer=window.setTimeout(()=>{greeting.hidden=true;companion.classList.remove('is-happy')},1600)});
+    document.querySelector('#mascot-pat')?.addEventListener('click',e=>{
+     if(drag&&e instanceof MouseEvent&&e.detail){drag=false;return}
+     const en=location.pathname.startsWith('/en/')
+     const lines=en?['Snack break?','One more round?','Found me!']:['有小蛋糕吗？','再来一局？','哎，被发现了！']
+     greeting.textContent=night?'Zzz…':lines[Math.floor(Math.random()*lines.length)]
+     greeting.style.right=x<100?'auto':'0'
+     greeting.style.bottom=y<60?'auto':'100%'
+     greeting.hidden=false;companion.classList.add('is-happy');clearTimeout(greetingTimer);greetingTimer=window.setTimeout(()=>{greeting.hidden=true;companion.classList.remove('is-happy')},1600)});
   }
 </script>

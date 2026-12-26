@@ -1,0 +1,131 @@
+.lab-tools.experiment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+.experiment > div:not(.caption-lines, .trials, .farm-info) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.experiment p {
+  font: 16px/1.75 var(--book);
+  color: var(--home-muted);
+  margin: 0;
+}
+.experiment label {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) 3em;
+  align-items: center;
+  gap: 10px;
+}
+.experiment input {
+  width: 100%;
+  min-width: 0;
+}
+.experiment b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.experiment > strong {
+  display: block;
+  color: var(--home-seal);
+  font: 500 19px/1.55 var(--book);
+  padding: 10px 0;
+  border-block: 1px solid var(--home-rule);
+  overflow-wrap: anywhere;
+}
+.experiment pre {
+  font:
+    13px/1.85 Consolas,
+    monospace;
+  background: #122328;
+  margin: 0;
+  padding: 16px;
+  max-height: 330px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.experiment summary {
+  cursor: pointer;
+}
+.trials {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 5px;
+}
+.trials i {
+  aspect-ratio: 1;
+  background: #9e94843d;
+  border-radius: 4px;
+}
+.trials .hit {
+  background: var(--home-seal);
+}
+.farm-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.experiment canvas[hidden] {
+  display: none;
+}
+.experiment video {
+  width: 100%;
+  max-height: 350px;
+}
+.experiment .audio-only {
+  height: 54px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #111;
+}
+.experiment .file-field {
+  grid-template-columns: 7em minmax(0, 1fr);
+  font: 14px var(--caption);
+}
+.caption-lines {
+  max-height: 380px;
+  overflow: auto;
+}
+.caption-lines > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 4px;
+}
+.caption-lines .playing {
+  background: color-mix(in srgb, var(--home-seal) 12%, transparent);
+}
+.caption-lines textarea {
+  min-width: 0;
+  color: var(--home-ink);
+  background: transparent;
+  border-bottom: 1px solid var(--home-rule);
+  font: 17px/1.4 var(--book);
+  padding: 6px;
+  resize: vertical;
+}
+project-lab output {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .experiment label {
+    grid-template-columns: 6em minmax(0, 1fr) 2em;
+    gap: 4px;
+  }
+  .experiment button {
+    padding: 7px 9px;
+  }
+  project-lab header {
+    font-size: 21px;
+  }
+  project-lab[data-kind] header small {
+    display: none;
+  }
+  .trials {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}

@@ -1,4 +1,5 @@
 ---
+import Lab from '../../components/Lab.astro'
 import NoteContents from "../../components/NoteContents.astro";
 import path from "node:path";
 import License from "@components/misc/License.astro";
@@ -106,7 +107,8 @@ const jsonLd = {
             }
 
 
-            {entry.slug === 'rain-and-cherry-blossoms' ? <EssayScenes text={entry.body} /> : <Markdown class="mb-6 markdown-content onload-animation">
+            <Lab slug={entry.slug}  />
+      {entry.slug === 'rain-and-cherry-blossoms' ? <EssayScenes text={entry.body} /> : <Markdown class="mb-6 markdown-content onload-animation">
                 <Content />
             </Markdown>}
 

@@ -5,7 +5,7 @@ import {workDetails} from '../data/work-details'
 const {english=false}=Astro.props
 ---
 <header>
- <div><small>WANGLES　 /　 CINÉMATHÈQUE</small>
+ <div><small>WANGLES　 /　 CINÉMATHÈQUE</small><button class="hidden-pet" aria-label={english?'Found Nailoong':'找到奶龙了'} aria-pressed="false"></button>
  <h1>{english?'Favorites':'喜欢的作品'}</h1></div>
  <a href="#music">{english?'Music':'去听歌'} ↓</a>
 </header>

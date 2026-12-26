@@ -10,10 +10,19 @@ const captions = english
   ? ['A garden pavilion in the rain', 'A street and distant sky at dusk', 'A town and its cherry trees after rain', 'A quiet platform beneath cherry trees']
   : ['雨中的庭园与木亭','暮色中的街道与远空','雨后的樱花小城','樱花树下的静谧月台'];
 ---
+<essay-controls lang={english?'en':'zh'}>
+ <progress max="1" value="0" aria-label={english?'Reading progress':'阅读进度'}></progress>
+ <button aria-pressed="false">{english?'Focus':'专注阅读'}</button>
+ <select aria-label={english?'Paper':'纸张'}>
+ { (english?['Default','Warm white','Parchment','Night']:['跟随主题','暖白','淡黄','夜读']).map((s,i)=><option value={i}>{s}</option>) }
+ </select>
+ <button aria-label={english?'Smaller':'减小字号'}>A−</button><button aria-label={english?'Larger':'增大字号'}>A+</button>
+ <dialog><button aria-label={english?'Close':'关闭'}>×</button><img alt=""/></dialog>
+</essay-controls>
 <div class="essay-story" data-pagefind-body>
   <div class="essay-intro">{paragraphs.slice(0,4).map(paragraph => <p>{paragraph}</p>)}</div>
   <div class="essay-scenes">
-    {scenes.map((scene, index) => <section class:list={['essay-scene', `essay-scene-${index + 1}`]}><img class="essay-scene-image" src={`/assets/${scene}.webp`} alt={captions[index]} width="1600" height="533" loading="lazy" decoding="async" /><div class="essay-passage"><p>{paragraphs[index + 4]}</p></div></section>)}
+    {scenes.map((scene, index) => <section class:list={['essay-scene', `essay-scene-${index + 1}`]}><button class="view-art"><img class="essay-scene-image" src={`/assets/${scene}.webp`} alt={captions[index]} width="1600" height="533" loading="lazy" decoding="async" /></button><div class="essay-passage"><p>{paragraphs[index + 4]}</p></div></section>)}
   </div>
   <div class="essay-ending">{paragraphs.slice(8).map(paragraph => <p>{paragraph}</p>)}<p class="essay-signature">Wangles<br /><span>{english ? 'May 2025' : '2025.5'}</span></p></div>
 </div>

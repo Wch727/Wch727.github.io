@@ -1,4 +1,5 @@
 ---
+import Lab from '../../components/Lab.astro'
 import NoteContents from "../../components/NoteContents.astro";
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
@@ -64,6 +65,7 @@ const dateLabel = (date: Date, monthOnly: boolean) =>
         <p class="english-post-meta">{post.data.category} · <time datetime={formatDateToYYYYMMDD(post.data.published)}>{dateLabel(post.data.published, post.data.datePrecision === "month")}</time></p>
         <h1 data-pagefind-meta="title">{post.data.title}</h1>
       </header>
+      <Lab slug={post.slug} english />
       {essay ? <EssayScenes text={post.body} english /> : Content && <Markdown class="markdown-content"><Content /></Markdown>}
     </article>
   )}

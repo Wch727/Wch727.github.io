@@ -2,7 +2,7 @@
 const {english=false}=Astro.props
 const endpoint=import.meta.env.DEV?'/api/letters/':import.meta.env.PUBLIC_LETTER_ENDPOINT
 ---
-{endpoint && <visitor-letter lang={english?'en':'zh'}>
+{endpoint && <visitor-letter id="letters" lang={english?'en':'zh'}>
  <h3>{english?'Leave a note':'给我留言'}</h3>
  <div class="privacy">
   <span>{english?'Private · No login':'免登录 · 私密留言'}</span>

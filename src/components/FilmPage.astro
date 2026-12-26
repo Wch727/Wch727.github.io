@@ -11,6 +11,15 @@ import {media} from './film-media';
 import { workTitlesEn } from '../data/favorite-titles-en';
 interface Props { work: typeof favorites[number]; english?: boolean }
 const { work, english = false } = Astro.props;
+const motifs:Record<string,string[]>={
+ 'your-name':['黄昏 · 结绳 · 彗星','Twilight · Cord · Comet'],
+ weathering:['天台 · 阵雨 · 晴间','Rooftops · Showers · Sunbreaks'],
+ 'five-centimeters':['站台 · 风雪 · 道口','Platforms · Snow · Crossings'],
+ garden:['雨亭 · 鞋样 · 楼梯','Shelter · Sketches · Stairway'],
+ fireflies:['面具 · 夏祭 · 萤火','Mask · Festival · Fireflies'],
+ 'spy-family':['任务档案 · 福杰一家','Case file · The Forgers'],
+ sao:['艾恩葛朗特 · 浮游城','Aincrad · The floating castle']
+}
 const first = work.slug === 'your-name';
 const next = favorites[(favorites.findIndex(f=>f.slug===work.slug)+1)%favorites.length];
 const prefix = english ? '/en' : '';
@@ -19,12 +28,13 @@ const notes = filmNotesEn[work.slug];
 const review = workReviews[work.slug];
 const story = english ? notes.synopsis : detail.paragraphs;
 ---
-<article class="twilight" data-pagefind-body>
+<article data-film={work.slug} class="twilight"  data-pagefind-body>
   {work.slug==="nailoong" ? <><NailoongAlbum english={english}/><nav><a href={prefix+"/favorites/"}>← {english?"Favorites":"喜欢的作品"}</a></nav></> : <>
   <header>
     <small>{[detail.year,english ? notes.creator : detail.creator].filter(Boolean).join('　·　')}</small>
     <h1>{work.originalTitle || work.title}</h1>
     <p>{english ? workTitlesEn[work.slug] : work.originalTitle && work.title}</p>
+    <div class="motifs">{motifs[work.slug]?.[english?1:0]}</div>
   </header>
   <Screening work={work} english={english} />
   <nav>

@@ -23,9 +23,9 @@ const href = (english ? '/en' : '') + getPostUrlBySlug(post.slug);
 <a class:list={['essay-preview', { compact }]} href={href}>
   {illustrated && <img src="/assets/essay-cherry-rain.webp" alt="" width="1920" height="662" decoding="async" />}
   <div class="essay-preview-text">
-    <time datetime={published.toISOString()}>{date}</time>
+    <time datetime={published.toISOString()}>{illustrated&&!compact&&!english?'二〇二五年五月':date}</time>
     {compact ? <h3>{title}</h3> : <h2>{title}</h2>}
-    <p>{description}</p>
+    <p>{illustrated&&!compact?(english?'Before graduation, everyone in my class was asked to submit a photograph and a few words about coming of age for the school yearbook. This is what I wrote.':'高三快毕业的时候，学校让每个人交一张照片，再写一段成人感言，放进毕业纪念册里。那时候我写了这篇。'):description}</p>
     <span class="essay-preview-read">{english ? 'Read on' : '读这篇随笔'} <span aria-hidden="true">↗</span></span>
   </div>
 </a>

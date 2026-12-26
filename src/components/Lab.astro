@@ -1,0 +1,49 @@
+---
+const {slug,english=false}=Astro.props
+const labels:Record<string,string[]>={
+ 'connect6':['来下一局','Play Connect6'],
+ 'algorithm-notebook':['算法推演','Algorithm traces'],
+ 'claude-statusline':['终端实录','Status line'],
+ 'video-transcriber':['听写与校对','Caption editor'],
+ 'statistical-field-station':['分类阈值与误判代价','Classification costs'],
+ 'sonata-notes':['什么时候需要思考？','When to think?'],
+ 'kaggriculture-agent':['双人农场复盘','Match replay'],
+ 'heart-harbor':['心情签到','Mood check-in']
+}
+---
+{labels[slug]&&<project-lab id="lab" data-kind={slug} lang={english?'en':'zh'}>
+ <header>{labels[slug][english?1:0]} <small>Interactive　/　{english?'Demo':'演示'}</small>{slug==='connect6'&&<button class="hidden-pet" aria-label={english?'Found Nailoong':'找到奶龙了'} aria-pressed="false"></button>}</header>
+ <div class="lab-tools"></div>
+ <output></output>
+</project-lab>}
+<script>
+import './lab'
+</script>
+<style is:global>
+project-lab{display:block;border-block:1px solid var(--home-rule);margin:28px auto;padding:20px 0;max-width:600px;color:var(--home-ink);font:16px/1.7 var(--book)}
+project-lab header{font-size:24px;display:flex;align-items:center;justify-content:space-between}
+project-lab small{color:var(--home-seal);font:13px var(--caption)}
+project-lab output{display:block;white-space:pre-line;min-height:2em;margin-top:10px}
+.lab-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.lab-tools :is(button,select){background:var(--home-paper);color:var(--home-ink);padding:6px 12px;border:1px solid var(--home-rule);border-radius:6px}
+.lab-tools button:hover{color:var(--home-seal)}
+.lab-tools input{accent-color:var(--home-seal);max-width:100%}
+.lab-tools canvas{width:100%;height:auto;border-radius:5px;background:#f5efdd}
+.lab-tools pre{background:#20373d;color:#ebfff5;white-space:pre-wrap;padding:18px;width:100%;border-radius:6px;font-size:14px}
+.lab-tools canvas.board{cursor:crosshair;touch-action:manipulation}
+</style>
+<style is:global>
+.lab-tools.contest{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.contest nav,.contest footer,.contest label,.contest>div:last-of-type{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.contest nav button{flex:1;font:19px var(--book);min-height:42px}
+.contest button:disabled{opacity:.4;cursor:default}
+.contest svg{display:block;background:#faf6e9;border-radius:6px;width:100%;font:500 16px Georgia,serif}
+.contest strong{font:19px/1.5 var(--book)}
+.contest b,.contest footer{color:var(--home-seal);font:17px/1.6 var(--book)}
+.contest input{min-width:0;flex:1}
+.contest label,.contest + output{color:var(--home-muted);font:14px/1.6 var(--caption)}
+.contest>p{min-height:3.4em;margin:0}
+.contest footer{border-top:1px solid var(--home-rule);padding-top:10px}
+.contest footer a:hover{text-decoration:underline}
+@media(max-width:500px){.contest nav button{padding:6px}.contest svg text{font-weight:600}.contest strong{font-size:17px}}
+</style>
