@@ -133,6 +133,20 @@ class ProjectLab extends HTMLElement {
         return score.indexOf(Math.max(...score));
       };
       const range = slider(t("复盘", "Replay"), 0, 0);
+      type Frame = [number, number, [number, number][]];
+      let games: { frames: Frame[] }[] = [],
+        game = -1,
+        heat = true,
+        threats = true,
+        saved: number[] = [];
+      const menu = el("select");
+      menu.setAttribute("aria-label", t("选择棋局", "Select game"));
+      menu.add(new Option(t("人机 · 执黑对规则程序", "Play Black vs rules")));
+      box.prepend(menu);
+      const legend = el("div");
+      legend.style.cssText = "width:100%;font:14px/1.7 system-ui";
+      const coord = (p: number) =>
+        String.fromCharCode(65 + (p % 19)) + (1 + Math.floor(p / 19));
       const draw = () => {
         const n = +range.value,
           a = cells(n),
@@ -152,6 +166,41 @@ class ProjectLab extends HTMLElement {
         }
         for (const x of [200, 500, 800])
           for (const y of [200, 500, 800]) dot(x, y, 6, "#75542f");
+        const frame = games[game]?.frames[n];
+        if (frame && heat)
+          for (const [p, w] of frame[2])
+            dot(
+              50 * (1 + (p % 19)),
+              50 * (1 + Math.floor(p / 19)),
+              6 + 18 * Math.sqrt(w),
+              "#007e84bd",
+            );
+        if (threats && !win)
+          for (const l of lines)
+            for (const color of [1, 2]) {
+              if (
+                l.filter((p) => a[p] === color).length < 4 ||
+                l.some((p) => a[p] && a[p] !== color)
+              )
+                continue;
+              c.beginPath();
+              c.strokeStyle = color === 1 ? "#b44722aa" : "#2266adaa";
+              c.lineWidth = 12;
+              for (const p of l)
+                c.lineTo(50 * (1 + (p % 19)), 50 * (1 + Math.floor(p / 19)));
+              c.stroke();
+            }
+        legend.textContent = frame
+          ? t("当前方估值 ", "Side to move · V ") +
+            frame[1].toFixed(3) +
+            t("　实际落点 ", "　Played ") +
+            coord(frame[0]) +
+            " · π " +
+            frame[2]
+              .slice(0, 3)
+              .map(([p, w]) => coord(p) + " " + (100 * w).toFixed(1) + "%")
+              .join(" / ")
+          : "";
         a.forEach((v, p) => {
           const x = 50 * ((p % 19) + 1),
             y = 50 * (Math.floor(p / 19) + 1);
@@ -163,24 +212,41 @@ class ProjectLab extends HTMLElement {
             c.strokeRect(x - 24, y - 24, 48, 48);
         });
         out.value =
-          t(
-            "你执黑，先下一子，之后每次两子。白方为规则程序。",
-            "You are Black. Play one stone, then two per turn. White uses rules.",
-          ) +
-          "\n" +
-          n +
-          " / " +
-          moves.length +
-          " · " +
-          (win
-            ? a[win[0]] === 1
-              ? t("黑胜", "Black wins")
-              : t("白胜", "White wins")
-            : n === 361
-              ? t("和棋", "Draw")
-              : n < moves.length
-                ? t("复盘中，拖至末尾继续", "Replay · slide to end to resume")
-                : t("还需落子 ", "Stones left ") + (n && n % 2 ? 2 : 1));
+          game >= 0
+            ? n +
+              " / " +
+              moves.length +
+              " · " +
+              (win
+                ? a[win[0]] === 1
+                  ? t("黑胜", "Black wins")
+                  : t("白胜", "White wins")
+                : n === 361
+                  ? t("和棋", "Draw")
+                  : side(n) === 1
+                    ? t("黑方落子", "Black to move")
+                    : t("白方落子", "White to move"))
+            : t(
+                "你执黑，先下一子，之后每次两子。白方为规则程序。",
+                "You are Black. Play one stone, then two per turn. White uses rules.",
+              ) +
+              "\n" +
+              n +
+              " / " +
+              moves.length +
+              " · " +
+              (win
+                ? a[win[0]] === 1
+                  ? t("黑胜", "Black wins")
+                  : t("白胜", "White wins")
+                : n === 361
+                  ? t("和棋", "Draw")
+                  : n < moves.length
+                    ? t(
+                        "复盘中，拖至末尾继续",
+                        "Replay · slide to end to resume",
+                      )
+                    : t("还需落子 ", "Stones left ") + (n && n % 2 ? 2 : 1));
       };
       const stop = () => {
         clearInterval(this.timer);
@@ -193,6 +259,7 @@ class ProjectLab extends HTMLElement {
         draw();
       };
       const play = (p: number) => {
+        if (game >= 0) return;
         const a = cells(moves.length);
         if (
           +range.value !== moves.length ||
@@ -235,7 +302,7 @@ class ProjectLab extends HTMLElement {
         stop();
         draw();
       };
-      button(t("悔棋", "Undo"), () => {
+      const undo = button(t("悔棋", "Undo"), () => {
         while (moves.length && side(moves.length - 1) === 2) moves.pop();
         moves.pop();
         sync();
@@ -255,10 +322,65 @@ class ProjectLab extends HTMLElement {
         }, 540);
       });
       button(t("重开", "Reset"), () => {
+        if (game >= 0) {
+          stop();
+          range.value = "0";
+          draw();
+          return;
+        }
         moves = [];
         sync();
       });
+      for (const d of [-1, 1])
+        button(d === 1 ? "＋1" : "−1", () => {
+          stop();
+          range.stepUp(d);
+          draw();
+        });
+      const toggle = button(t("威胁线", "Threats"), () => {
+        threats = !threats;
+        toggle.setAttribute("aria-pressed", String(threats));
+        draw();
+      });
+      const policy = button(t("策略热点", "Policy"), () => {
+        heat = !heat;
+        policy.setAttribute("aria-pressed", String(heat));
+        draw();
+      });
+      toggle.setAttribute("aria-pressed", "true");
+      policy.setAttribute("aria-pressed", "true");
+      policy.hidden = true;
+      menu.onchange = () => {
+        if (game < 0) saved = moves;
+        game = menu.selectedIndex - 1;
+        moves = game < 0 ? saved : games[game].frames.map((f) => f[0]);
+        undo.hidden = game >= 0;
+        policy.hidden = game < 0;
+        sync();
+        if (game >= 0) {
+          range.value = String(Math.min(7, moves.length));
+          draw();
+        }
+      };
       sync();
+      fetch("/assets/projects/six.json")
+        .then((r) => r.json())
+        .then((data) => {
+          games = data;
+          for (const pair of ["A × A", "A × B", "B × A", "B × B"])
+            menu.add(
+              new Option(
+                t("复盘 · 黑 × 白　", "Replay · Black × White　") + pair,
+              ),
+            );
+          if (!moves.length) {
+            menu.selectedIndex = 2;
+            menu.onchange!(new Event("change"));
+          }
+        })
+        .catch(
+          () => (legend.textContent = t("棋谱暂不可用", "Replays unavailable")),
+        );
       return;
     }
   }

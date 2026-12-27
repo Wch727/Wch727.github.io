@@ -11,6 +11,7 @@ const endpoint=import.meta.env.DEV?'/api/letters/':import.meta.env.PUBLIC_LETTER
    <p>{english?'When you send a note, Cloudflare processes the request. To prevent spam, the inbox records the request ID, time, device and browser categories, network country or region and a daily IP-based code. It does not store the full IP. The code resets at midnight in Beijing.':'提交时由 Cloudflare 处理请求。为防刷屏，收件箱记录请求编号、时间、设备和浏览器大类、网络所在国家或地区，以及每天北京时间零点更换的 IP 编号，不保存完整 IP。'}</p>
   </details>
  </div>
+ <div class="stars" hidden><span></span></div>
  <form method="post" action={endpoint}>
   <input name="nickname" maxlength="40" placeholder={english?'Nickname (optional)':'怎么称呼你？（选填）'} aria-label={english?'Nickname':'昵称'}/>
   <input name="_gotcha" tabindex="-1" autocomplete="off" hidden/>
@@ -19,6 +20,11 @@ const endpoint=import.meta.env.DEV?'/api/letters/':import.meta.env.PUBLIC_LETTER
   <output aria-live="polite"></output>
  </form>
 </visitor-letter>}
+<style is:global>
+visitor-letter .stars{position:relative;height:160px;background:linear-gradient(165deg,#112034,#21415b 68%,#82778c);border-radius:14px;margin:16px 0}
+visitor-letter .stars span{position:absolute;bottom:12px;left:20px;color:#fff;font:14px system-ui}
+visitor-letter .stars i{position:absolute;aspect-ratio:1;border-radius:50%;background:#fff5da;box-shadow:0 0 8px #ffe7bd}
+</style>
 <script>
 class VisitorLetter extends HTMLElement{
  connectedCallback(){
@@ -26,6 +32,19 @@ class VisitorLetter extends HTMLElement{
   const send=form.querySelector('button')!
   const status=form.querySelector('output')!
   const en=this.lang==='en'
+  const sky=this.querySelector<HTMLElement>('.stars')!
+  let count=-1
+  const paint=(n:number)=>{
+   if(!Number.isSafeInteger(n)||n<0||n<count)return
+   count=n;sky.hidden=false
+   sky.querySelector('span')!.textContent=n+(en?' letters · one star per note':' 封信 · 一封信，一颗星')
+   sky.querySelectorAll('i').forEach(i=>i.remove())
+   for(let i=1;i<=Math.min(n,600);i++){
+    const star=sky.appendChild(document.createElement('i'))
+    star.style.cssText='left:'+(2+i*61.8034%96)+'%;top:'+(5+Math.abs(Math.sin(i*33.71)*1000)%67)+'%;width:'+(2+i%4)+'px'
+   }
+  }
+  fetch(form.action).then(r=>r.json()).then(d=>paint(d.total)).catch(()=>{})
   form.onsubmit=async event=>{
    event.preventDefault()
    if(send.disabled)return
@@ -39,6 +58,7 @@ class VisitorLetter extends HTMLElement{
     if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error()
     const receipt=await res.json()
     if(!receipt.ok&&!receipt.id&&!receipt.next)throw Error()
+    if(count>=0)paint(count+1)
     if(form.querySelector('textarea')!.value===data.get('message'))form.reset()
     status.textContent=en?'Delivered. Thank you!':'收到啦，谢谢你！'
    }catch{status.textContent=en?'Delivery unconfirmed. Your note is still here.':'没能确认送达，内容已保留在输入框。'}

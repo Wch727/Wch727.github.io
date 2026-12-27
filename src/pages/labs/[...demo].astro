@@ -1,0 +1,6 @@
+---
+import ExperimentPage from '../../components/ExperimentPage.astro'
+import {paths} from '../../data/labs'
+export function getStaticPaths(){return paths()}
+---
+<ExperimentPage {...Astro.props}/>

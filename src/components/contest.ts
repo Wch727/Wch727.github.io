@@ -1,3 +1,4 @@
+import traces from "../data/traces.json";
 export function contest(
   box: HTMLElement,
   out: HTMLOutputElement,
@@ -14,132 +15,188 @@ export function contest(
     parent.append(e);
     return e;
   };
-  const items = [
-    [
-      "Dinic",
-      "04-图论/网络流Dinic",
-      "O(V²E)",
-      t(
-        "最大流 · 为什么允许撤回已经送出的流？",
-        "Max flow · Why undo a previous assignment?",
-      ),
-    ],
-    [
-      "Beats",
-      "02-数据结构/SegmentTreeBeats",
-      "chmin + sum",
-      t(
-        "区间取小 · 何时可以一次更新整个节点？",
-        "Range chmin · When can a node be updated in one step?",
-      ),
-    ],
-    [
-      "SAM",
-      "03-字符串/后缀自动机SAM",
-      "O(n)",
-      t(
-        "后缀自动机 · 一个字符带来了几个新子串？",
-        "Suffix automaton · How many new substrings does a character add?",
-      ),
-    ],
-  ];
-  const nav = add("nav", ""),
-    headline = add("strong", ""),
-    param = add("label", ""),
-    label = add("span", "", param),
-    select = add("select", "", param);
-  const art = add("div", ""),
-    caption = add("b", ""),
-    controls = add("div", "");
-  const prev = add("button", "←", controls),
-    slider = add("input", "", controls),
-    num = add("span", "", controls),
-    next = add("button", "→", controls);
-  const note = add("p", ""),
-    links = add("footer", "");
-  const source = add("a", t("C++ 源码 ↗", "C++ source ↗"), links),
-    tests = add("a", t("测试用例 ↗", "Tests ↗"), links);
-  for (const a of [source, tests]) {
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-  }
-  prev.setAttribute("aria-label", t("上一步", "Back"));
-  next.setAttribute("aria-label", t("下一步", "Next"));
-  slider.type = "range";
-  slider.min = "0";
-  slider.setAttribute("aria-label", t("算法步骤", "Step"));
-  let frames: Frame[] = [],
-    type = 0;
-  const draw = () => {
-    const i = Number(slider.value),
-      frame = frames[i];
-    art.innerHTML =
-      '<svg viewBox="0 0 596 295" role="img" aria-label="' +
-      items[type][0] +
-      '">' +
-      frame.art +
-      "</svg>";
-    caption.textContent = frame.heading;
-    note.textContent = frame.note;
-    num.textContent = i + 1 + " / " + frames.length;
-    prev.disabled = i === 0;
-    next.disabled = i === frames.length - 1;
-  };
-  const reset = () => {
-    frames =
-      type === 0
-        ? flow(t, +select.value)
-        : type === 1
-          ? beats(t, +select.value)
-          : sam(t, select.value);
-    slider.max = String(frames.length - 1);
-    slider.value = type === 0 ? "1" : type === 2 ? "2" : "0";
-    draw();
-  };
-  slider.oninput = draw;
-  prev.onclick = () => {
-    slider.stepDown();
-    draw();
-  };
-  next.onclick = () => {
-    slider.stepUp();
-    draw();
-  };
-  select.onchange = reset;
-  const buttons = items.map(([name], i) => {
-    const b = add("button", name, nav);
-    b.onclick = () => {
-      type = i;
-      buttons.forEach((x, j) =>
-        x.setAttribute("aria-pressed", String(i === j)),
-      );
-      headline.textContent = items[i][3];
-      label.textContent = [
-        "cap(A → C)",
-        "chmin(0, 7, x)  ·  x",
-        t("输入串", "Input"),
-      ][i];
-      select.replaceChildren();
-      for (const value of [
-        ["1", "0"],
-        ["7", "6", "5", "4", "3", "2", "1", "8"],
-        ["abbaba", "banana", "ababab", "abbbbbbb"],
-      ][i])
-        select.add(new Option(value));
-      const base =
-        "https://github.com/Wch727/icpc-algorithm-template/blob/main/";
-      source.href = base + items[i][1] + ".cpp";
-      tests.href = base + "测试/" + items[i][1] + "_test.cpp";
-      out.value =
-        items[i][0] +
-        "    /    " +
-        items[i][2] +
-        t("    ·    网页分步演示", "    ·    Interactive trace");
-      reset();
+  const index = Number(box.parentElement!.dataset.demo);
+  if (index < 3) {
+    const items = [
+      [
+        "Dinic",
+        "04-图论/网络流Dinic",
+        "O(V²E)",
+        t(
+          "最大流 · 为什么允许撤回已经送出的流？",
+          "Max flow · Why undo a previous assignment?",
+        ),
+      ],
+      [
+        "Beats",
+        "02-数据结构/SegmentTreeBeats",
+        "chmin + sum",
+        t(
+          "区间取小 · 何时可以一次更新整个节点？",
+          "Range chmin · When can a node be updated in one step?",
+        ),
+      ],
+      [
+        "SAM",
+        "03-字符串/后缀自动机SAM",
+        "O(n)",
+        t(
+          "后缀自动机 · 一个字符带来了几个新子串？",
+          "Suffix automaton · How many new substrings does a character add?",
+        ),
+      ],
+    ];
+    const nav = document.createElement("nav"),
+      headline = add("strong", ""),
+      param = add("label", ""),
+      label = add("span", "", param),
+      select = add("select", "", param);
+    const art = add("div", ""),
+      caption = add("b", ""),
+      controls = add("div", "");
+    const prev = add("button", "←", controls),
+      slider = add("input", "", controls),
+      num = add("span", "", controls),
+      next = add("button", "→", controls);
+    const note = add("p", ""),
+      links = add("footer", "");
+    const source = add("a", t("C++ 源码 ↗", "C++ source ↗"), links),
+      tests = add("a", t("测试用例 ↗", "Tests ↗"), links);
+    for (const a of [source, tests]) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    prev.setAttribute("aria-label", t("上一步", "Back"));
+    next.setAttribute("aria-label", t("下一步", "Next"));
+    slider.type = "range";
+    slider.min = "0";
+    slider.setAttribute("aria-label", t("算法步骤", "Step"));
+    let frames: Frame[] = [],
+      type = 0;
+    const draw = () => {
+      const i = Number(slider.value),
+        frame = frames[i];
+      art.innerHTML =
+        '<svg viewBox="0 0 596 295" role="img" aria-label="' +
+        items[type][0] +
+        '">' +
+        frame.art +
+        "</svg>";
+      caption.textContent = frame.heading;
+      note.textContent = frame.note;
+      num.textContent = i + 1 + " / " + frames.length;
+      prev.disabled = i === 0;
+      next.disabled = i === frames.length - 1;
+      if (next.disabled) caption.textContent += "　✓ Accepted";
     };
-    return b;
-  });
-  buttons[0].click();
+    const reset = () => {
+      frames =
+        type === 0
+          ? flow(t, +select.value)
+          : type === 1
+            ? beats(t, +select.value)
+            : sam(t, select.value);
+      slider.max = String(frames.length - 1);
+      slider.value = type === 0 ? "1" : type === 2 ? "2" : "0";
+      draw();
+    };
+    slider.oninput = draw;
+    prev.onclick = () => {
+      slider.stepDown();
+      draw();
+    };
+    next.onclick = () => {
+      slider.stepUp();
+      draw();
+    };
+    select.onchange = reset;
+    const buttons = items.map(([name], i) => {
+      const b = add("button", name, nav);
+      b.onclick = () => {
+        type = i;
+        buttons.forEach((x, j) =>
+          x.setAttribute("aria-pressed", String(i === j)),
+        );
+        headline.textContent = items[i][3];
+        label.textContent = [
+          "cap(A → C)",
+          "chmin(0, 7, x)  ·  x",
+          t("输入串", "Input"),
+        ][i];
+        select.replaceChildren();
+        for (const value of [
+          ["1", "0"],
+          ["7", "6", "5", "4", "3", "2", "1", "8"],
+          ["abbaba", "banana", "ababab", "abbbbbbb"],
+        ][i])
+          select.add(new Option(value));
+        const base =
+          "https://github.com/Wch727/icpc-algorithm-template/blob/main/";
+        source.href = base + items[i][1] + ".cpp";
+        tests.href = base + "测试/" + items[i][1] + "_test.cpp";
+        out.value =
+          items[i][0] +
+          "    /    " +
+          items[i][2] +
+          t("    ·    网页分步演示", "    ·    Interactive trace");
+        reset();
+      };
+      return b;
+    });
+    buttons[index].click();
+    return;
+  }
+  const panel = add("section", "");
+  panel.style.cssText = "width:100%;min-width:0;overflow:hidden";
+  add("strong", t("C++ 执行记录 · 固定输入", "C++ trace · fixed input"), panel);
+  const example = add("pre", "", panel),
+    code = add("pre", "", panel),
+    step = add("input", "", panel),
+    state = add("div", "", panel),
+    link = add("a", "GitHub ↗", panel);
+  step.style.width = "100%";
+  step.type = "range";
+  step.min = "0";
+  step.setAttribute("aria-label", t("执行步骤", "Execution step"));
+
+  example.style.cssText =
+    "white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace;padding:12px";
+  code.style.cssText =
+    "overflow:auto;font:13px/1.9 monospace;background:#162f38;color:#f8faf5;padding:12px";
+  const show = () => {
+    const v = traces[index - 3],
+      [line, ...values] = v.rows[+step.value];
+    example.textContent = v.main;
+    code.replaceChildren();
+    for (
+      let i = Math.max(1, line - 3);
+      i <= Math.min(v.lines.length, line + 3);
+      i++
+    ) {
+      const row = add("div", i + "  " + v.lines[i - 1], code);
+      if (i === line)
+        row.style.cssText =
+          "background:#33625e;color:#ffe6a3;width:max-content;min-width:100%";
+    }
+    state.textContent =
+      +step.value +
+      1 +
+      " / " +
+      v.rows.length +
+      "　" +
+      v.fields.map((k, i) => k + " = " + values[i]).join("　");
+    link.href =
+      "https://github.com/Wch727/icpc-algorithm-template/blob/main/" +
+      v.file +
+      "#L" +
+      line;
+  };
+  {
+    step.max = String(traces[index - 3].rows.length - 1);
+    step.value = "0";
+    show();
+  }
+  step.oninput = show;
 }
 type Translate = (zh: string, en: string) => string;
 type Frame = { art: string; heading: string; note: string };

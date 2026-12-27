@@ -1,0 +1,122 @@
+.home-intro nav {
+  flex-wrap: wrap;
+}
+body:has(sky-album) {
+  transition:
+    background-color 1.5s,
+    color 1s;
+}
+html:not(.dark) body:has([data-tone="dawn"]) {
+  --home-paper: #f4edf6;
+  --home-ink: #514760;
+}
+html:not(.dark) body:has([data-tone="garden"]) {
+  --home-paper: #eef5ef;
+}
+html:not(.dark) body:has([data-tone="sunset"]) {
+  --home-paper: #fff1e6;
+  --home-ink: #593e38;
+}
+html:not(.dark) body:has([data-tone="blue"]) {
+  --home-paper: #e6eff7;
+}
+html:not(.dark) body:has([data-tone="night"]) {
+  --home-paper: #dee5f1;
+  --home-ink: #243653;
+}
+body:has([data-tone="blue"]) #banner img {
+  filter: hue-rotate(24deg) brightness(0.8);
+}
+[data-film="your-name"] h1 {
+  border-bottom: 2px solid #bd605b;
+}
+[data-film="your-name"].golden h1 {
+  color: #bc7440;
+}
+[data-film="sao"] h1 {
+  border-left: 5px solid #61baca;
+  background: #65b7e41f;
+  padding-left: 18px;
+}
+[data-film="spy-family"] h1 {
+  border: 1px dashed currentColor;
+  padding: 0.3em;
+  transform: rotate(-1deg);
+}
+[data-film="fireflies"] h1 {
+  text-shadow: 0 0 20px #add272;
+}
+[data-film="weathering"] h1 {
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 15px,
+    #79aec224 16px 17px
+  );
+}
+[data-film="five-centimeters"] h1:after {
+  content: "❀";
+  display: inline-block;
+  color: #d68ca5;
+  animation: petal 8s 5s both;
+}
+@keyframes petal {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-60px, 150px) rotate(150deg);
+    opacity: 0;
+  }
+}
+.water-ring {
+  position: fixed;
+  pointer-events: none;
+  border: 2px solid #76bac0;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  z-index: 100;
+  animation: ring 0.9s both;
+}
+@keyframes ring {
+  to {
+    transform: scale(6);
+    opacity: 0;
+  }
+}
+#resume {
+  padding: 10px 18px;
+  background: #397376;
+  color: white;
+  border-radius: 30px;
+}
+html[data-still] *,
+html[data-still] *::after,
+html[data-still] *::before {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .water-ring,
+  [data-film="five-centimeters"] h1:after {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  project-lab button,
+  stats-station button {
+    min-height: 42px;
+  }
+  project-lab input[type="range"] {
+    min-height: 34px;
+  }
+  project-lab pre {
+    max-width: 100%;
+  }
+}

@@ -50,18 +50,6 @@ const covers: Partial<Record<string, {file: string; alt: string}>> = {
 const essay = all.find(p => p.slug === 'rain-and-cherry-blossoms');
 ---
 <div class="home-overview">
-  <header class="home-intro">
-    <div>
-      <h1>{english ? "Hi, I'm" : "你好，我是"} <span class="home-name">Wangles</span></h1>
-      <p class="home-intro-line">{english ? "Exploring at my own pace, under clear skies." : "在晴空下，慢慢探索。"}</p>
-      <p class="home-bio">{english ? "I study at the Gaoling School of Artificial Intelligence, Renmin University of China. Between ICPC and CCPC contests, I experiment with reinforcement learning and agents, and build tools for things I wish were easier. My team earned bronze at the 2026 CCPC Leshan contest." : "在中国人民大学高瓴人工智能学院读本科。平时参加 ICPC / CCPC，也喜欢尝试强化学习、Agent 和一些自己用得上的小工具。2026 CCPC 乐山站铜牌。"}</p>
-      <nav aria-label={english ? 'Personal links' : '个人链接'}>
-        <a href={`${prefix}/about/`}>{english ? 'About me' : '关于我'} <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/Wch727" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
-    <a class="home-portrait" href={`${prefix}/about/`} aria-label={english ? 'About Wangles' : '关于 Wangles'}><img src="/assets/muichiro-hero.png" alt={english ? 'Illustration of Muichiro Tokito' : '时透无一郎插画'} width="360" height="300" /></a>
-  </header>
   <nav class="home-contents" aria-label={english ? 'On this page' : '首页内容'}><a href="#projects">{english ? 'Projects' : '项目'} <span>↓</span></a><a href="#writing">{english ? 'Writing' : '笔记与随笔'} <span>↓</span></a><a href="#favorites">{english ? 'Favorites' : '喜欢的作品'} <span>↓</span></a><a href="#after-hours">{english ? "Daily film" : "今日放映"} <span>↓</span></a><a href="#footprints">{english?'Footprints':'足迹'} <span>↓</span></a>{(import.meta.env.DEV || import.meta.env.PUBLIC_LETTER_ENDPOINT) && <a href="#letters">{english?'Leave a note':'留言'} <span>↓</span></a>}</nav>
   <section id="projects" class="home-projects" aria-labelledby="home-project-title">
     <div class="home-section-heading"><h2 id="home-project-title">{english ? 'Projects' : '项目'}</h2><a href={`${prefix}/archive/`}>{english ? 'All posts ↗' : '全部文章 ↗'}</a></div>
@@ -88,7 +76,7 @@ const essay = all.find(p => p.slug === 'rain-and-cherry-blossoms');
             <div class="home-project-body">
               <h3><a href={postUrl(post.slug)}>{post.data.title}</a></h3>
               <p>{post.data.description}</p>
-              {index<4 && <a class="try-demo" href={postUrl(post.slug)+'#lab'}>{(english?['Play Connect6','Trace algorithms','Try the status line','Preview subtitles']:['来下一局','推演三种算法','看终端输出','校对字幕'])[index]} →</a>}
+              {index<4 && <a class="try-demo" href={postUrl(post.slug)+'#lab'}>{(english?['Play Connect6','Algorithm index','Try the status line','Preview subtitles']:['来下一局','算法目录','看终端输出','校对字幕'])[index]} →</a>}
             </div>
             </article>
           </>

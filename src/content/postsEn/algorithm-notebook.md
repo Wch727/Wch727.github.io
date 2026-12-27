@@ -9,6 +9,12 @@ lang: en
 
 I built this C++ reference with Codex while preparing for ICPC and CCPC. It brings implementations, notes on where they break, tests, and a printable handbook into one place. My team earned bronze at the 2026 CCPC Leshan contest. This English page is a guide to the library; the full file-by-file catalog is in Chinese.
 
+## Reading a matching problem
+
+Suppose A can take either job C or D, while B can only take C. Give C to A first and B is stuck. On paper you would simply move A to D. Where does the code keep that option open?
+
+In the [Dinic trace](/en/labs/algorithms/dinic/), leave the capacity from A to C at one. The second phase takes the reverse edge from C to A, undoing that assignment. Look for the two capacity updates in the template. One records what was used and the other records what can be undone.
+
 ## What’s in it
 
 The catalog contains 196 C++ template files. Here is the chapter breakdown.

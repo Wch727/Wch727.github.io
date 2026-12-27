@@ -5,6 +5,14 @@ import recordings from '../data/recordings.json'
 const {english=false}=Astro.props
 const colors=['#43596a','#665a7b','#b36d46','#4e7c70','#83677e','#547795','#b85c69']
 ---
+<mood-disc>
+ <p>{english?'What sounds good today?':'今天想听什么？'}</p>
+ {[[1,2,0],[0,0,1],[2,0,2],[1,3,3],[2,6,4],[0,1,5]].map(([a,i,j])=>{
+ const slug=['milet','aimer','stefanie-sun'][a],r=recordings[slug as keyof typeof recordings][i]
+ return <button data-cover={r.cover} data-song={['Aimer · Ref:rain','milet · inside you','孙燕姿 · 遇见','Aimer · カタオモイ','孙燕姿 · 逆光','milet · us'][j]+' / '+r.album} data-url={r.url}>{(english?['Rain','Midnight','Going home','Missing someone','Summer','Daydreaming']:['雨天','深夜','回家的路上','想念','夏天','发呆'])[j]}</button>
+ })}
+ <a target="_blank" rel="noopener"><img alt="" width="60" height="60"/><span></span> ↗</a>
+</mood-disc>
 <record-shelf>
  <button class="shuffle">{english?'Pick a record':'随机翻一张唱片'}　↗</button><button class="hidden-pet" aria-label={english?'Found Nailoong':'找到奶龙了'} aria-pressed="false"></button>
  <div class="crates">
@@ -17,7 +25,16 @@ const colors=['#43596a','#665a7b','#b36d46','#4e7c70','#83677e','#547795','#b85c
  </a>})}
  </div>
 </record-shelf>
+<style>
+mood-disc{display:block;margin:2em 0;padding:1.2em;border-block:1px solid #85999a60}mood-disc button{margin:12px 18px 12px 0}mood-disc button[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}mood-disc a{display:flex;align-items:center;gap:16px}mood-disc img{border-radius:50%}
+</style>
 <script>
+customElements.define('mood-disc',class extends HTMLElement{connectedCallback(){
+ const a=this.querySelector('a')!,bs=this.querySelectorAll('button')
+ bs.forEach(b=>b.onclick=()=>{a.href=b.dataset.url!;a.querySelector('img')!.src=b.dataset.cover!;a.querySelector('span')!.textContent=b.dataset.song!;bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})
+ bs[0].click()
+}})
+
 customElements.define('record-shelf',class extends HTMLElement{
  connectedCallback(){
  const items=this.querySelectorAll('a')

@@ -5,7 +5,7 @@ import worker, {visitorId} from './worker.mjs'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'))
 const env={VISITOR_KEY:'test-only',LIMITER:{limit:()=>({success:true})},DB:{
- prepare(sql){return {bind(...args){return {run:()=>({success:true,meta:db.prepare(sql).run(...args)})}}}}
+ prepare(sql){return {first:()=>db.prepare(sql).get(),bind(...args){return {run:()=>({success:true,meta:db.prepare(sql).run(...args)})}}}}
 }}
 const ip='192.0.2.1'
 const midnight=Date.parse('2026-12-18T16:00:00Z')
@@ -18,6 +18,8 @@ const post=async(message,origin='https://wch727.github.io')=>{
 assert.equal(await post('bad','https://example.org'),403)
 assert.equal(await post('   '),400)
 assert.equal(await post('test'),201)
+const count=()=>worker.fetch(new Request('https://example.org/api/letters/',{headers:{Origin:'https://wch727.github.io'}}),env).then(r=>r.json())
+assert.deepEqual(await count(),{total:1})
 assert.equal(await post('test'),429)
 assert.equal(await post('second'),429)
 const row=db.prepare('SELECT * FROM inbox').get()
@@ -27,4 +29,5 @@ assert.equal(row.browser,'Safari')
 assert(!JSON.stringify(row).includes(ip))
 db.exec("INSERT INTO muted SELECT visitor_id,'2099-01-01' FROM letters; DELETE FROM letters")
 assert.equal(await post('blocked'),429)
+assert.deepEqual(await count(),{total:0})
 console.log('Mailbox checks passed')

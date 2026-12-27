@@ -1,4 +1,4 @@
-const topLevelPages = new Set(["about", "archive", "musings", "favorites", "friends", "learning"]);
+const topLevelPages = new Set(["way","about", "archive", "musings", "favorites", "friends", "learning"]);
 
 export function isEnglishPath(pathname: string) {
 	return pathname === "/en" || pathname.startsWith("/en/");
@@ -14,7 +14,8 @@ export function alternateLanguagePath(pathname: string) {
 	const [, section, page, detail] = path.split("/");
 	const hasEnglishPage = path === "/" ||
 		(topLevelPages.has(section) && !page) ||
-		(section === "posts" && Boolean(page)) ||
+		(section === "labs" && Boolean(page && detail)) ||
+        (section === "posts" && Boolean(page)) ||
 		(section === "favorites" && (page === "works" || page === "music") && Boolean(detail));
 	return hasEnglishPage ? englishPath(path) : "/en/archive/";
 }

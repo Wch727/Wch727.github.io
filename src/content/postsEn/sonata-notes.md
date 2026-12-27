@@ -9,6 +9,12 @@ lang: en
 
 I tried to reproduce Sonata on Qwen3-8B, starting from a practical question: can a model tell, before it begins answering, which problems deserve the extra cost of extended reasoning?
 
+## Does every question take 32 attempts?
+
+Suppose 24 of 32 direct answers are correct. That gives the question a calibration target of 0.75. A model that repeats the same wrong answer every time gets zero, despite agreeing with itself perfectly.
+
+At inference the adapter estimates this score before generating an answer. An overestimate can cut reasoning short on a hard problem. An underestimate spends extra tokens on an easy one.
+
 ## How I built the target
 
 The reproduction protocol samples 32 direct answers per calibration problem. It checks the answers and uses the fraction that are correct as a target for a small adapter.

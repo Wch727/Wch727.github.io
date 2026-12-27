@@ -199,3 +199,81 @@ body:has(.home-overview) .sky-choices button[data-current]::before { position: s
 }
 @media(max-width:380px){.home-portrait{width:68px}.home-intro h1{padding-right:74px}.home-name{font-size:clamp(35px,11.5vw,43px)}.home-project-compact h3{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.home-project,.home-project-cover img{transition:none}.home-project:hover .home-project-cover img{transform:none}}
+
+/* A landscape alongside the introduction. */
+html:not(.dark) body:has(.home-overview) {
+ --home-paper:#fcfbf7;--home-ink:#1d383e;--home-muted:#465e62;--home-rule:#284c5026;--home-seal:#a35442;
+}
+html:not(.dark) body:has(.home-overview):has([data-tone=night]){--home-paper:#f6f8fa}
+html:not(.dark) body:has(.home-overview):has([data-tone=sunset]){--home-paper:#fff8f0}
+html:not(.dark) body:has(.home-overview):has([data-tone=dawn]){--home-paper:#faf7fb}
+body.enable-banner:has(.home-overview) #banner-wrapper:has(.home-window){
+ display:grid;grid-template-columns: 42fr 58fr;align-items:center;gap:clamp(28px,4vw,60px);
+ margin:clamp(32px,4vw,58px) auto 8px;overflow:visible;color:var(--home-ink)
+}
+#banner-wrapper .home-intro{display:block;position:relative;margin:0;padding:0;font-family:var(--book)}
+#banner-wrapper .home-intro h1{font-size:19px;line-height:1.4;padding:0}
+#banner-wrapper .home-name{font-size:clamp(54px,6.4vw,84px);line-height:1.03;letter-spacing:-.045em;margin-top:4px}
+#banner-wrapper .home-intro-line{font-size:17px;margin:12px 0}
+#banner-wrapper .home-intro nav{font:15px var(--book);margin-top:20px;gap:24px}
+#banner-wrapper .home-intro nav a{gap:7px}
+#banner-wrapper .home-portrait{position:absolute;right:4%;top:18px;width:clamp(60px,6.6vw,84px);border-radius:50%;aspect-ratio:1;transform:none;padding:0;margin:0;border:0}
+#banner-wrapper .home-portrait img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#banner-wrapper .home-portrait:before{display:none}
+.home-window{position:relative;min-width:0}
+body.enable-banner:has(.home-overview) #banner-wrapper .home-window #banner img{aspect-ratio:1.78;object-fit:cover;object-position:60% 52%;border-radius:6px}
+.home-window #banner{border-radius:6px;overflow:hidden}
+body:has(.home-overview) #banner-wrapper .home-window sky-album{background:transparent;border:0}
+.home-window .weather-layer{bottom:44px;overflow:hidden}
+body:has(.home-overview) #banner-wrapper .sky-choices{display:flex;gap:24px;justify-content:flex-end;align-items:center}
+#banner-wrapper .sky-choices button[data-src]{font-size:14px}
+#banner-wrapper .sky-choices button[data-auto]{margin-right:auto;background:transparent}
+.home-overview .home-contents{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;font:15px var(--book);padding:2px 0}
+.home-overview .home-contents a{gap:8px}
+.home-overview .home-contents a::before{display:none}
+.home-contents a span{opacity:.65}
+.home-overview .home-projects{padding-top:28px}
+.home-projects .home-section-heading{margin-bottom:16px}
+.home-projects .home-project-grid{gap:26px 32px}
+.home-projects .home-project-featured{background:none;border:0;border-radius:0;box-shadow:none}
+.home-projects .home-project-featured figure{border-radius:6px;border:0}
+.home-projects .home-project-featured .home-project-body{padding:12px 0 0}
+.home-projects .home-project-featured h3{margin:0 0 6px}
+@media(max-width:970px){
+ body:has(.home-overview) #banner-wrapper .sky-choices{gap:10px}
+ #banner-wrapper .home-portrait{right:0;width:54px}
+ #banner-wrapper .home-name{font-size:52px}
+}
+@media(max-width:800px){
+ body.enable-banner:has(.home-overview) #banner-wrapper:has(.home-window){grid-template-columns:1fr;margin:22px auto 0;gap:20px}
+ #banner-wrapper .home-portrait{width:75px;top:4px}
+ #banner-wrapper .home-intro nav{margin-top:13px}
+ #banner-wrapper .home-intro-line{margin:7px 0}
+ #banner-wrapper .home-bio{font-size:15px;max-width:none;line-height:1.75}
+ body.enable-banner:has(.home-overview) #banner-wrapper .home-window #banner img{aspect-ratio:2.35}
+ .home-overview .home-contents{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px;font-size:14px}
+ .home-overview .home-contents a{min-height:36px}
+ .home-projects .home-project-grid{gap:18px}
+}
+@media(max-width:600px){
+ body:has(.home-overview) #banner-wrapper .sky-choices button[data-src]:not([data-current]){display:none}
+ body:has(.home-overview) #banner-wrapper .sky-choices .step{display:block;width:36px;font-size:21px}
+ #banner-wrapper .home-intro nav{font-size:14px;gap:16px}
+ #banner-wrapper .home-portrait{width:18vw}
+ #banner-wrapper .home-name{font-size:clamp(43px,13vw,62px)}
+ .home-overview .home-contents a{white-space:nowrap;gap:2px}
+}
+
+body:has(.home-overview) #banner-wrapper .sky-choices button[data-current]::before{display:none}
+body:has(.home-overview) #banner-wrapper .sky-choices button[data-current]{box-shadow:inset 0 -2px var(--home-seal)}
+body:has(.home-overview) #banner-wrapper .sky-choices button::after{display:none}
+#banner-wrapper .home-intro nav a:hover{color:var(--home-seal)}
+@media(max-width:1010px){
+ body:has(.home-overview) #banner-wrapper .sky-choices button[data-src]:not([data-current]){display:none}
+ body:has(.home-overview) #banner-wrapper .sky-choices .step{display:block;width:34px;font-size:22px}
+ body:has(.home-overview) #banner-wrapper .sky-choices{gap:10px}
+}
+@media(max-width:480px){
+ .home-overview .home-contents{column-gap:10px;font-size:13px}
+ .home-overview .home-contents a span{margin-left:3px}
+}

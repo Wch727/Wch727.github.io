@@ -1,5 +1,10 @@
 ---
-const {slug,english=false}=Astro.props
+import Network from './Network.astro'
+import {labs,posts,type Topic} from '../data/labs'
+const {slug,english=false,demo}=Astro.props
+const topic=(Object.keys(posts) as Topic[]).find(k=>posts[k]===slug)
+const directory=topic!==undefined && demo===undefined
+const stats=topic==='statistics'&&demo>0
 const labels:Record<string,string[]>={
  'connect6':['来下一局','Play Connect6'],
  'algorithm-notebook':['算法推演','Algorithm traces'],
@@ -11,15 +16,38 @@ const labels:Record<string,string[]>={
  'heart-harbor':['心情签到','Mood check-in']
 }
 ---
-{labels[slug]&&<project-lab id="lab" data-kind={slug} lang={english?'en':'zh'}>
+{directory&&topic&&<details id="lab" class="lab-index" open>
+ <summary>{topic==='algorithms'?(english?'Algorithm index':'算法目录'):(english?'Statistics experiments':'统计实验')}　<small>{labs[topic].length}</small></summary>
+ <nav>{labs[topic].map(([id,zh,en],i)=><a href={(english?'/en':'')+'/labs/'+topic+'/'+id+'/'}>
+ <span>{String(i+1).padStart(2,'0')}</span>{english?en:zh}<small>{topic==='algorithms'&&i>=3?'C++':(english?'Try':'交互')} ↗</small></a>)}</nav>
+</details>}
+{!directory&&!stats&&labels[slug]&&<project-lab data-demo={demo} id="lab" data-kind={slug} lang={english?'en':'zh'}>
  <header>{labels[slug][english?1:0]} <small>Interactive　/　{english?'Demo':'演示'}</small>{slug==='connect6'&&<button class="hidden-pet" aria-label={english?'Found Nailoong':'找到奶龙了'} aria-pressed="false"></button>}</header>
  <div class="lab-tools"></div>
  <output></output>
+ {slug==='connect6'&&<details><summary>{english?'How to read these games':'棋谱与模型说明'}</summary>
+ <p>{english?'A and B are two checkpoints. Black is listed first.':'A 和 B 代表两份不同的训练权重，每局左侧执黑，右侧执白。'}</p>
+ <p>{english?'New offline games, 16 MCTS simulations per stone with rule assistance and no root noise. Teal circles show the top six legal policy priors before search. V is the current side’s value, not a win probability. Orange and blue mark open six-cell windows containing four or five black or white stones.':'离线新跑的四局棋。每子搜索预算 16 次 MCTS，开启规则辅助，关闭根节点噪声。青色圆点是搜索前策略概率最高的六个合法点，V 是当前方的局面估值，不代表胜率。橙线、蓝线分别标记六格内只有黑子或只有白子的四子、五子威胁。'}</p>
+ </details>}
 </project-lab>}
+{slug==='connect6'&&<Network {english}/>}
+{stats&&<stats-station data-index={demo-1} lang={english?'en':'zh'} style="display:block;max-width:600px;margin:2em auto;line-height:2.2"></stats-station>}
 <script>
 import './lab'
+import {station} from './stats'
+customElements.define('stats-station',class extends HTMLElement{connectedCallback(){this.replaceChildren();station(this,(a,b)=>this.lang==='en'?b:a)}})
 </script>
 <style is:global>
+.lab-index{margin:2rem auto;color:var(--home-ink);scroll-margin-top:90px;font:16px/1.6 var(--book)}
+.lab-index summary{font-size:22px;cursor:pointer;margin-bottom:14px}
+.lab-index nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 28px}
+.lab-index a{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--home-rule)}
+.lab-index a:hover{color:var(--home-seal)}
+.lab-index span,.lab-index small{font:13px var(--caption);color:var(--home-seal);margin-left:auto}
+.lab-index span{margin:0;opacity:.8}
+
+stats-station select, stats-station input{display:block;width:100%;padding:8px;background:transparent}stats-station button:not([hidden]){text-decoration:underline}project-lab select{max-width:100%;padding:8px;border:1px solid #739698;border-radius:8px;background:transparent}
+project-lab button[hidden]{display:none!important} project-lab details{font:14px/1.8 system-ui;overflow-wrap:anywhere;margin-top:1em}
 project-lab{display:block;border-block:1px solid var(--home-rule);margin:28px auto;padding:20px 0;max-width:600px;color:var(--home-ink);font:16px/1.7 var(--book)}
 project-lab header{font-size:24px;display:flex;align-items:center;justify-content:space-between}
 project-lab small{color:var(--home-seal);font:13px var(--caption)}

@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+<Layout title="404">
+<main>
+<small>23:57　／　LAST TRAIN</small>
+<h1>404 号站台</h1>
+<p>好像坐过站了。　Missed your stop?</p>
+{[['00:00','首页 · Home','/'],['00:05','喜欢的作品 · Favorites','/favorites/'],['00:10','来时路 · Along the Way','/way/']].map(([time,name,path])=><a href={path}>{time}　 {name} ↗</a>)}
+</main>
+</Layout>
+<style>
+main{background:linear-gradient(90deg,#102432ee,#10243255),url('/assets/essay-platform.webp') center/cover;min-height:100svh;color:white;padding:20vh 8vw;font:18px/2 var(--book)}
+h1{font-size:clamp(44px,7vw,92px)}p{margin-bottom:36px}a{display:block;max-width:480px;border-top:1px solid #ffffff70;padding:12px 0}a:hover{color:#ffeaa6}
+</style>

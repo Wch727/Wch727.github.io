@@ -9,6 +9,12 @@ lang: en
 
 A few long shell logs or file reads can take up a lot of context during an OpenClaw session. I started lean-context to see how much of that text I could remove while still leaving the agent enough information to pick up the task.
 
+## What must survive compression?
+
+A test fails. Two files change. Nobody has rerun the test yet. Summarize that as “fixed the failing test” and the next turn may skip verification entirely.
+
+I would keep the filenames, the last failure and the fact that the fix is untested. Hundreds of repetitive log lines can wait in the archive. Preserving that distinction matters as much as the token count.
+
 ## What the prototype did
 
 It trimmed long tool results before writing them to the transcript. The original text could be archived for later retrieval. Older messages were folded into fixed fields, such as the goal, work already done, open tasks, changed files, and blockers. The next turn combined those fields with recent messages and any useful archived excerpts.

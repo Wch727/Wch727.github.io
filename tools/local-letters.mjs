@@ -1,4 +1,4 @@
-import { appendFile } from 'node:fs/promises'
+import { appendFile, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { visitorId, clientInfo } from '../mailbox/worker.mjs'
 import { randomBytes } from 'node:crypto'
@@ -12,6 +12,11 @@ export function receiver(file=inbox){
   const respond=code=>{
    res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'})
    res.end(JSON.stringify({ok:code===201}))
+  }
+  if(req.method==='GET'){
+   const text=await readFile(file,'utf8').catch(()=>'')
+   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
+   return res.end(JSON.stringify({total:text.split('\n').filter(Boolean).length}))
   }
   if(req.method!=='POST')return respond(405)
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']!=='application/json')return respond(403)

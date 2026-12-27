@@ -9,6 +9,12 @@ lang: en
 
 I worked on this Connect6 engine for the first Beijing “AI+” Innovation Competition for university students in December 2025. Our team finished third in the Connect6 track, within the First Prize award tier. I later organized the code for training, evaluation, web play, and replaying games.
 
+## Why did Black play I9?
+
+In the game with A as Black and B as White, pause after 13 stones. The policy gives L12 the highest probability, about 36.8%. Advance one stone and Black plays I9.
+
+The teal dots tell us where the network would look first. Search can look ahead to Black’s second stone and White’s reply, with tactical rules also in play. We saved the prior and the actual move but not the search tree, so we can spot the disagreement without knowing which variation tipped the balance.
+
 ## From board rules to a learned policy
 
 Connect6 uses a 19×19 board. Black places one stone to open the game; thereafter each side places two stones per turn. Six or more in a row wins. Every turn asks two questions at once: where should the stones go together, and what will that leave the opponent free to do?

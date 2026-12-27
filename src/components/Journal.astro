@@ -58,6 +58,7 @@ const friends = [
   {section === 'musings' && musings.map(post => <EssayPreview post={post} english={english} />)}
   {section === 'archive' && <ArchiveIndex posts={posts} english={english} />}
   {section === 'friends' && (
+    <button onclick="const a=document.querySelectorAll('.correspondence a');a[Math.floor(Math.random()*a.length)]?.click()" style="margin-bottom:1rem">{english?'Visit a random friend':'随便去谁家坐坐'} ↗</button>
     <div class="correspondence">
       {friends.map(friend => (
         <a href={'https://'+friend.domain+'/'} target="_blank" rel="noopener noreferrer">

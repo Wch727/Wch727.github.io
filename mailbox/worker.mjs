@@ -18,7 +18,7 @@ export default {
   const origin = 'https://wch727.github.io'
   const headers = {
    'Access-Control-Allow-Origin':origin,
-   'Access-Control-Allow-Methods':'POST, OPTIONS',
+   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
    'Access-Control-Allow-Headers':'Content-Type',
    'Cache-Control':'no-store'
   }
@@ -26,6 +26,12 @@ export default {
   if(new URL(req.url).pathname!=='/api/letters/')return reply(404)
   if(req.headers.get('Origin')!==origin)return reply(403)
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
+  if(req.method==='GET'){
+   try{
+    const {total}=await env.DB.prepare('SELECT COUNT(*) AS total FROM letters').first()
+    return Response.json({total},{headers:{...headers,'Cache-Control':'public,max-age=60'}})
+   }catch{return reply(503)}
+  }
   if(req.method!=='POST')return reply(405)
   if(req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return reply(415)
   if(!req.body || Number(req.headers.get('Content-Length'))>8192)return reply(413)

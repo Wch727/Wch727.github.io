@@ -15,6 +15,12 @@ I started this when Claude Code’s built-in Web Search did not work with the th
 | `read_url` | Reads HTML, plain text, JSON, feeds, and PDFs |
 | `browser_interact` | Uses Playwright for dynamic pages, screenshots, and browser actions |
 
+## After finding the link
+
+When a parameter vanishes after a library upgrade, search might turn up an old manual, a release note and a discussion. I check which release changed the parameter, then open the API reference for that version.
+
+Sometimes the URL is right and the only text I get back is a heading. If a script has to run before the documentation appears, that is when I reach for the browser.
+
 ## Reading long documents
 
 The first read creates a snapshot in the MCP process. It returns a section of text with a `document_id` and `next_offset` so the client can continue without downloading the same file again. Restarting the process clears the snapshot. Plain PDF extraction works well for prose; tables, formulas, and multi-column layouts may still need the original page.

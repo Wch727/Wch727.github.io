@@ -9,6 +9,7 @@ const {english=false}=Astro.props
  <h1>{english?'Favorites':'喜欢的作品'}</h1></div>
  <a href="#music">{english?'Music':'去听歌'} ↓</a>
 </header>
+<a style="display:block;margin:1em 0 2em" href={(english?'/en':'')+'/way/#map'}>映画の中を歩く　/　{english?'Film map':'取景地地图'} ↗</a>
 <section>
  {favorites.map(work=><a href={(english?'/en':'')+work.href}>
   <img src={work.cover} alt="" />

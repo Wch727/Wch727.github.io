@@ -11,6 +11,12 @@ I made this site as a place to look things up while learning mathematical modeli
 
 [Open the tutorial](https://wch727.github.io/statistical-field-station/) · [Source code](https://github.com/Wch727/statistical-field-station)
 
+## Winning both groups and losing overall
+
+Two programs score 90% and 80% on easy questions, then 40% and 30% on hard ones. Give A only 10% easy questions and B 90% easy questions. The overall scores come out to 45% and 75%.
+
+[Change the mix](/en/labs/statistics/simpson/) until the scores tie. The same issue comes up in model evaluation. An average can hide which tasks dominate the test set.
+
 ## Chapters
 
 | Chapter | Topic |

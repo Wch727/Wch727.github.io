@@ -9,6 +9,12 @@ lang: en
 
 I put together local deployment scripts and a web UI for TierFlow’s LoopVL. It uses the upstream Python runtime and handles setup, model status, follow-up questions, and releasing the model when it is no longer needed.
 
+## A fresh question about the same image
+
+With a chart open, ask for the units on the vertical axis, then ask where two curves cross. To see whether the first answer influenced the second, clear the conversation, keep the image and ask about the crossing again.
+
+The model can stay loaded throughout. Keeping the conversation, image and model separate makes a small comparison like this much easier.
+
 ## Load it when you need it
 
 Opening the page checks the service state. It loads the weights after you click Start. You can release them manually or let an idle timeout do it. The model stays loaded between questions.

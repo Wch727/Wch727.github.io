@@ -94,7 +94,8 @@ const bannerOffset =
 
 		<meta property="og:site_name" content={siteConfig.title}>
 		<meta property="og:url" content={Astro.url}>
-		<meta property="og:title" content={pageTitle}>
+		<meta property="og:image" content={new URL('/cards/'+(Astro.url.pathname.split('/').filter(Boolean).join('-')||'home')+'.jpg',Astro.site)} />
+        <meta property="og:title" content={pageTitle}>
 		<meta property="og:description" content={description || pageTitle}>
 		{setOGTypeArticle ? (
         <meta property="og:type" content="article" />
@@ -170,6 +171,7 @@ const bannerOffset =
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
 	<script>
  import '../components/paper'
+ import '../components/daybook'
 </script>
 </body>
 </html>

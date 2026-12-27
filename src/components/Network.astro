@@ -1,0 +1,47 @@
+---
+const {english}=Astro.props
+const t=(zh:string,en:string)=>english?en:zh
+const stages=[
+ ['Conv · 128',t('看局部','Local shapes'),t('把相邻棋子的组合编码成 128 张特征图。','Encode nearby stones in 128 feature maps.')],
+ ['Bottleneck × 4',t('提取棋形','Patterns'),t('先压缩通道，卷积后再展开，保留原来的信息。','Compress, convolve and expand, with a shortcut across each block.')],
+ ['SE-Res × 4',t('调整权重','Channels'),t('根据整盘棋，调整每张特征图的分量。','Use the board to reweight each feature map.')],
+ ['GC-Res × 2',t('联系全局','Context'),t('把全盘汇总的信息送回每个位置。','Feed a global summary back to each location.')],
+ ['Transformer',t('远处的呼应','Attention'),t('四个注意力头，让相隔很远的落点也能交换信息。','Four attention heads connect even distant intersections.')]
+]
+---
+<figure class="net">
+ <figcaption>{t('从一盘棋，到两个判断','One position, two predictions')}</figcaption>
+ <div class="input">
+ <svg viewBox="0 0 100 84" aria-hidden="true">
+ {Array.from({length:5},(_,i)=><rect x={5+i*5} y={19-i*4} width="60" height="60" rx="4" fill={i===4?'#ffe4ad':'#c7ddd6'} stroke="#487873"/>)}
+ {Array.from({length:5},(_,i)=><path d={'M30 '+(13+10*i)+'h50 M'+(35+i*10)+' 8v50'} stroke="#a4875c" stroke-width=".8"/>)}
+ {[[45,33],[55,33],[55,23],[65,43],[45,23]].map(([x,y],i)=><circle cx={x} cy={y} r="4.6" fill={i%2?'white':'#263c47'}/>)}
+ </svg>
+ <div><b>19 × 19 × 17</b><p>{t('双方各 8 张棋盘快照，加 1 张全为 1 的平面。','Eight snapshots per side and one constant plane of ones.')}</p></div>
+ </div>
+ <ol>{stages.map(([label,title,copy],i)=><li>
+ <svg viewBox="0 0 64 48" aria-hidden="true">
+ {i<3?Array.from({length:5},(_,j)=><rect x={6+j*8} y={i===2?[13,6,17,2,10][j]:5+j*2} width={i===1&&j>0&&j<4?7:19} height={i===2?[21,36,14,44,28][j]:30} fill={i===2?'#d99754':'#518f86'} stroke="#e9f6ed" rx="2"/>):Array.from({length:8},(_,j)=>{
+ const x=9+(j%4)*15,y=j<4?9:39
+ return <g><path d={i===3?'M32 24L'+x+' '+y:'M'+x+' '+y+'L'+(54-j%4*15)+' '+(48-y)+' M'+x+' '+y+'L'+x+' '+(48-y)} stroke="#64998d"/><circle cx={x} cy={y} r="4" fill="#518f86"/></g>
+ })}
+ {i===3&&<circle cx="32" cy="24" r="7" fill="#d99754"/>}
+ </svg>
+ <div><b>{title}</b> <small>{label}</small><p>{copy}</p></div>
+ </li>)}</ol>
+ <svg class="fork" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V7H24V16M50 7H76V16" fill="none" stroke="#79a39a" vector-effect="non-scaling-stroke"/></svg>
+ <div class="heads">
+ <div><small>π　POLICY</small><b>{t('下一子落哪儿？','Where to play?')}</b><p>{t('361 个位置各有一个分数，排除已占点后得到候选概率。','361 scores become probabilities over legal moves.')}</p></div>
+ <div><small>V　VALUE</small><b>{t('这局谁占优？','Who has the edge?')}</b><p>{t('给出 −1 到 1 的估值。越接近 1，当前一方越有利。','A value from −1 to 1. Higher favors the player to move.')}</p></div>
+ </div>
+ <footer>↓　MCTS　{t('结合两项判断，搜索后选出落点。','Search uses both predictions to select a move.')}</footer>
+</figure>
+<style>
+.net{max-width:620px;margin:36px auto;padding:clamp(14px,3vw,30px);border-radius:22px;background:color-mix(in srgb,#79a39a 10%,var(--home-paper));color:var(--home-ink);font:16px/1.55 var(--book)}
+figcaption{font-size:clamp(21px,3vw,28px);margin-bottom:18px}ol{list-style:none;padding:0;margin:0}
+.input,li{display:grid;grid-template-columns:18% 1fr;align-items:center;gap:5%;position:relative;padding:12px 0}
+li:before{content:'↓';position:absolute;left:9%;transform:translateX(-50%);top:-12px;color:var(--home-seal)}
+li svg{width:76%;margin:auto}b{font-weight:600}small{font:12px/1.7 monospace;letter-spacing:.04em;color:var(--home-seal)}li small{margin-left:6px}
+p{margin:3px 0 0;font-size:14px;opacity:.84}
+.fork{width:100%;height:30px;display:block}.heads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.heads div{background:var(--home-paper);padding:14px;border-top:3px solid #518f86;border-radius:6px}.heads div+div{border-color:#d99754}.heads b{display:block;margin:6px 0}footer{text-align:center;font-size:14px;margin-top:16px}
+</style>

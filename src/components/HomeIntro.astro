@@ -1,0 +1,16 @@
+---
+const {english}=Astro.props
+const prefix=english?'/en':''
+---
+  <header class="home-intro">
+    <div>
+      <h1>{english ? "Hi, I'm" : "你好，我是"} <span class="home-name">Wangles</span></h1>
+      <p class="home-intro-line">{english ? "Exploring at my own pace, under clear skies." : "在晴空下，慢慢探索。"}</p>
+      <p class="home-bio">{english ? "I study at the Gaoling School of Artificial Intelligence, Renmin University of China. Between ICPC and CCPC contests, I experiment with reinforcement learning and agents, and build tools for things I wish were easier. My team earned bronze at the 2026 CCPC Leshan contest." : "在中国人民大学高瓴人工智能学院读本科。平时参加 ICPC / CCPC，也喜欢尝试强化学习、Agent 和一些自己用得上的小工具。2026 CCPC 乐山站铜牌。"}</p>
+      <nav aria-label={english ? 'Personal links' : '个人链接'}>
+        <a href={`${prefix}/about/`}>{english ? 'About me' : '关于我'} <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Wch727" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href={prefix+'/way/'}>{english?'Along the Way':'来时路'} ↗</a></nav>
+    </div>
+    <a class="home-portrait" href={`${prefix}/about/`} aria-label={english ? 'About Wangles' : '关于 Wangles'}><img src="/assets/muichiro-hero.png" alt={english ? 'Illustration of Muichiro Tokito' : '时透无一郎插画'} width="360" height="300" /></a>
+  </header>

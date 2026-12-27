@@ -11,6 +11,12 @@ I first made Heart Harbor for a freshman orientation course and later put it in 
 
 ![Heart Harbor homepage with chat and check-in links](/assets/projects/heart-harbor.webp)
 
+## One sentence, two conversations
+
+“My presentation is tomorrow and I’m not ready.” Sometimes I just want to talk through what scares me. Other times I have half an hour before bed and need to decide whether to rehearse the opening or go through the slides again.
+
+The choice at the start lets the person speaking decide what would help tonight. On days when even explaining feels like work, a quick check-in is enough.
+
 ## Choose how to talk
 
 Sometimes all you want is to say something out loud. Other times it helps to sort it out or think about what to do next. Heart Harbor offers four modes: “Hear me out,” “Help me sort it out,” “Help me slow down,” and “Give me a next step.” The response style and suggested support cards change with the mode.

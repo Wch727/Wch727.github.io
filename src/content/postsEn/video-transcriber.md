@@ -9,6 +9,12 @@ lang: en
 
 I first wrote Video Text Extractor for English homework. I wanted a transcript I could read and organize without replaying the whole video. I added embedded subtitle extraction, visual OCR, batch processing, and subtitle export. The desktop app now supports local transcription and a workspace for listening back and correcting text.
 
+## An English assignment
+
+I needed an English draft I could check against the recording. Sometimes a single name took longer to fix than the rest of the paragraph. First I had to find the sentence again, then play it a few times before I could keep editing.
+
+That is why I keep a timed copy while proofreading, even if the assignment calls for plain text. If the subtitles are going back into a video, the start and end of each cue matter too.
+
 ## From recording to draft
 
 SenseVoice is the default for Chinese speech. It runs locally after the model is downloaded and outputs text with timestamps for roughly 20-second segments. Those timestamps mark segments, not individual sentences. Use local Whisper for other languages or when you need SRT or VTT. In Whisper, choose English and Transcribe for an English recording; Translate to English is for speech in other languages.
