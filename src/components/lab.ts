@@ -1,3 +1,5 @@
+import {samStudio} from "./sam-studio";
+import {tree} from "./search-tree";
 import { contest } from "./contest";
 import { mountExperiment } from "./experiments";
 class ProjectLab extends HTMLElement {
@@ -10,6 +12,8 @@ class ProjectLab extends HTMLElement {
   connectedCallback() {
     const t = (zh: string, en: string) => (this.lang === "en" ? en : zh);
     const box = this.querySelector<HTMLElement>(".lab-tools")!;
+    const previous = box.querySelector("output");
+    if (previous) this.append(previous);
     box.replaceChildren();
     const out = this.querySelector("output")!;
     const el = <T extends keyof HTMLElementTagNameMap>(tag: T) =>
@@ -62,7 +66,10 @@ class ProjectLab extends HTMLElement {
       });
       return;
     }
-    if (k === "algorithm-notebook") return contest(box, out, t);
+    if (k === "algorithm-notebook") {
+      if(this.dataset.demo==="2"){ this.dispose=samStudio(box,t);return }
+      return contest(box,out,t)
+    }
     if (k && k !== "connect6") {
       this.dispose = mountExperiment(k, box, out, t);
       return;
@@ -138,16 +145,73 @@ class ProjectLab extends HTMLElement {
         game = -1,
         heat = true,
         threats = true,
-        saved: number[] = [];
+        floor=0, saved: number[] = [];
       const menu = el("select");
       menu.setAttribute("aria-label", t("选择棋局", "Select game"));
       menu.add(new Option(t("人机 · 执黑对规则程序", "Play Black vs rules")));
       box.prepend(menu);
       const legend = el("div");
-      legend.style.cssText = "width:100%;font:14px/1.7 system-ui";
+      legend.style.cssText = "white-space:pre-line;font-variant-numeric:tabular-nums";
       const coord = (p: number) =>
         String.fromCharCode(65 + (p % 19)) + (1 + Math.floor(p / 19));
+      const params=new URLSearchParams(location.search)
+      const speed=el('select')
+      speed.setAttribute('aria-label',t('回放速度','Speed'))
+      for (const n of [.5,1,2,4])speed.add(new Option(n+'×',String(n)))
+      speed.value="1"
+      const chart=el('canvas')
+      chart.width=1000;chart.height=170
+      chart.style.cssText='height:auto;cursor:crosshair;order:4'
+      chart.setAttribute('aria-label',t('黑方视角估值，点选局面','Black evaluation, click to seek'))
+      const caption=el('small')
+      caption.style.cssText="order:3;width:100%"
+      const keys=el('select')
+      keys.setAttribute("aria-label",t("关键局面","Key positions"))
+      let previewBase: ImageData | undefined
+      const inspect=tree(box,t,coord,continuation=>{
+        if(previewBase) c.putImageData(previewBase,0,0)
+        previewBase=undefined
+        if(!continuation.length) return
+        previewBase=c.getImageData(0,0,1000,1000)
+        c.save()
+        c.textAlign="center"
+        c.textBaseline="middle"
+        c.font="bold 26px system-ui"
+        continuation.forEach((p,i)=>{
+          const x=50*(1+p%19), y=50*(1+Math.floor(p/19))
+          const black=side(+range.value+i)===1
+          dot(x,y,24,"#ba482c")
+          dot(x,y,20,black?"#172e31":"#fffdf3")
+          c.fillStyle=black?"white":"#172e31"
+          c.fillText(String(i+1),x,y)
+        })
+        c.restore()
+      })
+      const hover=el("small");hover.style.width="100%"
+      const branch=button(t('从这里试下','Explore from here'),()=>{
+        const n=+range.value
+        // Black moves next in a playable branch.
+        if(game<0||side(n)!==1||end(cells(n)))return
+        floor=n; saved=moves.slice(0,n)
+        menu.selectedIndex=0;menu.dispatchEvent(new Event("change"))
+      })
+      const share=button(t("复制局面链接","Copy position"),async()=>{
+        const url=new URL(location.href)
+        url.search="?game="+game+"&ply="+range.value;url.hash="lab"
+        try{await navigator.clipboard.writeText(url.href);hover.textContent=t("链接已复制","Link copied")}catch{hover.textContent=url.href}
+      })
+      const seek=(n:number)=>{stop();range.value=String(Math.max(0,Math.min(n,moves.length)));draw()}
+      keys.onchange=()=>{if(keys.value!=='')seek(+keys.value)}
+      chart.onclick=e=>seek(Math.round((e.offsetX/chart.clientWidth*1000-40)/930*moves.length))
+      canvas.onpointermove=e=>{
+        const x=Math.round(e.offsetX*20/canvas.clientWidth)-1,y=Math.round(e.offsetY*20/canvas.clientHeight)-1
+        if(x<0||x>=19||y<0||y>=19)return
+        const p=y*19+x,w=games[game]?.frames[+range.value]?.[2].find(([q])=>q===p)?.[1]
+        hover.textContent=coord(p)+(w==null?'':' · π '+(w*100).toFixed(2)+'%')
+      }
+      canvas.onpointerleave=()=>hover.textContent=''
       const draw = () => {
+        previewBase=undefined
         const n = +range.value,
           a = cells(n),
           win = end(a);
@@ -167,6 +231,26 @@ class ProjectLab extends HTMLElement {
         for (const x of [200, 500, 800])
           for (const y of [200, 500, 800]) dot(x, y, 6, "#75542f");
         const frame = games[game]?.frames[n];
+        c.font="24px Georgia";c.textAlign="center";c.fillStyle="#603f22"
+        for(let i=0;i<19;i++){
+          c.fillText(String.fromCharCode(65+i),50*(i+1),29)
+          c.fillText(String(i+1),20,58+i*50)
+        }
+        reading.hidden=chart.hidden=caption.hidden=keys.hidden=branch.hidden=share.hidden=game<0
+        branch.disabled=side(n)!==1||!!win||n===361
+        branch.title=t("轮到黑方时可接管，白方按规则应对","Take Black on its turn against the rules engine")
+        inspect(game,n,frame?.[0])
+        if(game>=0){
+          keys.value=frame&&frame[2][0][0]!==frame[0]?String(n):""
+          caption.textContent=t("横轴是已落子数，绿线是落子前的模型估值。中线为 0，上方偏向黑方，下方偏向白方。红线标出当前进度，点击曲线可跳转。","Stones played → Green shows the model evaluation before each move. Above zero favors Black, below favors White. Red marks your position. Click to jump.")
+          const ctx=chart.getContext("2d")!
+          ctx.fillStyle="#f4f3ed";ctx.fillRect(0,0,1000,170)
+          ctx.font="20px Georgia";ctx.fillStyle="#315c5d";ctx.fillText("+1",4,25);ctx.fillText("−1",4,160)
+          ctx.fillRect(40,85,930,1)
+          ctx.beginPath();ctx.strokeStyle="#27746e";ctx.lineWidth=4
+          games[game].frames.forEach(([,v],i)=>ctx.lineTo(40+i*930/moves.length,85-67*v*(side(i)===1?1:-1)))
+          ctx.stroke();ctx.fillStyle="#a84b31";ctx.fillRect(40+n*930/moves.length,6,3,158)
+        }
         if (frame && heat)
           for (const [p, w] of frame[2])
             dot(
@@ -195,7 +279,7 @@ class ProjectLab extends HTMLElement {
             frame[1].toFixed(3) +
             t("　实际落点 ", "　Played ") +
             coord(frame[0]) +
-            " · π " +
+            "\nπ " +
             frame[2]
               .slice(0, 3)
               .map(([p, w]) => coord(p) + " " + (100 * w).toFixed(1) + "%")
@@ -253,6 +337,7 @@ class ProjectLab extends HTMLElement {
         this.timer = 0;
       };
       const sync = () => {
+        hover.textContent=""
         stop();
         range.max = String(moves.length);
         range.value = range.max;
@@ -303,11 +388,12 @@ class ProjectLab extends HTMLElement {
         draw();
       };
       const undo = button(t("悔棋", "Undo"), () => {
-        while (moves.length && side(moves.length - 1) === 2) moves.pop();
+        if(moves.length<=floor)return;
+        while (moves.length>floor && side(moves.length - 1) === 2) moves.pop();
         moves.pop();
         sync();
       });
-      button(t("回放 / 暂停", "Replay / pause"), () => {
+      const playback=button(t("回放 / 暂停", "Replay / pause"), () => {
         if (this.timer) {
           stop();
           return;
@@ -319,24 +405,29 @@ class ProjectLab extends HTMLElement {
           range.stepUp();
           draw();
           if (+range.value === moves.length) stop();
-        }, 540);
+        }, 750/Number(speed.value));
       });
-      button(t("重开", "Reset"), () => {
+      speed.onchange=()=>{if(this.timer){stop();playback.click()}}
+      const turns = [-1,1].map(d=>button(d===1?t("下一回合","Next turn"):t("上一回合","Prev turn"),()=>{
+        const n=+range.value
+        seek(d===1?n+(n%2?2:1):n-(n%2?2:1))
+      }))
+      const restart = button(t("重开", "Reset"), () => {
         if (game >= 0) {
           stop();
           range.value = "0";
           draw();
           return;
         }
-        moves = [];
+        floor=0; moves = [];
         sync();
       });
-      for (const d of [-1, 1])
+      const steps = [-1, 1].map(d=>
         button(d === 1 ? "＋1" : "−1", () => {
           stop();
           range.stepUp(d);
           draw();
-        });
+        }));
       const toggle = button(t("威胁线", "Threats"), () => {
         threats = !threats;
         toggle.setAttribute("aria-pressed", String(threats));
@@ -349,15 +440,37 @@ class ProjectLab extends HTMLElement {
       });
       toggle.setAttribute("aria-pressed", "true");
       policy.setAttribute("aria-pressed", "true");
-      policy.hidden = true;
+      speed.hidden = policy.hidden = true;
+      const panel = el("div")
+      panel.className = "six-panel"
+      const row = (...items: HTMLElement[]) => {
+        const line = document.createElement("div")
+        line.className = "six-row"
+        line.append(...items)
+        panel.append(line)
+      }
+      row(menu, speed, restart, undo)
+      row(out, hover)
+      panel.append(range)
+      row(turns[0], steps[0], playback, steps[1], turns[1])
+      row(policy, toggle)
+      panel.append(box.querySelector(".search-log")!)
+      const reading = el("small")
+      reading.textContent = t("换手后，模型有时也看好新的行棋方，折线就会来回跳。+0.8 不能读成黑方有 80% 的胜率。","The model may favor whoever moves next, producing sharp swings between turns. +0.8 does not mean an 80% chance of winning.")
+      panel.append(legend, caption, chart, reading, keys)
+      row(branch, share)
       menu.onchange = () => {
         if (game < 0) saved = moves;
         game = menu.selectedIndex - 1;
         moves = game < 0 ? saved : games[game].frames.map((f) => f[0]);
         undo.hidden = game >= 0;
-        policy.hidden = game < 0;
+        speed.hidden = policy.hidden = game < 0;
         sync();
         if (game >= 0) {
+          keys.replaceChildren(new Option(t("关键局面 · 落点与首选不同","Key positions · changed move"),""))
+          games[game].frames.forEach(([p,,top],i)=>{
+            if(p!==top[0][0])keys.add(new Option("#"+(i+1)+"　"+coord(top[0][0])+" → "+coord(p),String(i)))
+          })
           range.value = String(Math.min(7, moves.length));
           draw();
         }
@@ -373,9 +486,11 @@ class ProjectLab extends HTMLElement {
                 t("复盘 · 黑 × 白　", "Replay · Black × White　") + pair,
               ),
             );
-          if (!moves.length) {
-            menu.selectedIndex = 2;
+          if (!moves.length && params.get("play")!=="1") {
+            const id=Number(params.get('game')??1)
+            menu.selectedIndex = games[id]?id+1:2;
             menu.onchange!(new Event("change"));
+            if(params.has("ply"))seek(Math.trunc(Number(params.get("ply"))||0))
           }
         })
         .catch(

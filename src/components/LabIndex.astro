@@ -1,0 +1,95 @@
+---
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import {labs,type Topic} from '../data/labs'
+import {prompts} from '../data/lab-guide'
+import {plate} from './lab-plates'
+import FieldStation from './FieldStation.astro'
+import LabLandscape from './LabLandscape.astro'
+import '../styles/laboratory.css'
+const en=Astro.url.pathname.startsWith('/en/'), prefix=en?'/en':''
+const t=(a:string,b:string)=>en?b:a
+const title=t('实验室','Labs')
+const topics=Object.keys(labs) as Topic[]
+const keys=[t('全部','All'),t('算法','Algorithms'),t('统计','Statistics')]
+const types=[t('算法推演','Algorithm'),t('统计实验','Statistics')]
+---
+<MainGridLayout title={title} lang={en?'en':'zh-CN'}>
+ <article class="journal laboratory" data-pagefind-body>
+ <LabLandscape {en}/>
+ <lab-directory>
+ <div class="toolbar">
+ <nav>{keys.map((key,i)=><button aria-pressed={i===0}>{key} <small>{i?labs[topics[i-1]].length+(i===2?17:0):labs.algorithms.length+labs.statistics.length+17}</small></button>)}</nav>
+ <label class="lookup">
+  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+  <input aria-label={t('搜索实验','Search labs')} type="search" placeholder={t('搜索实验…','Find a lab…')}/>
+ </label>
+ </div>
+ {topics.map((topic,k)=><>
+ {k===1&&<><FieldStation {en}/><h2 class="extras">{t('统计小实验','Extra experiments')}</h2></>}
+ <div class="sheets">{labs[topic].map(([id,zh,eng],i)=>
+ <a href={prefix+'/labs/'+topic+'/'+id+'/'} data-type={k+1} data-name={[id,zh,eng].join(' ').toLowerCase()} class={'ink-'+((i+k)%3)}>
+ <div class="plate" aria-hidden="true"><svg viewBox="0 0 320 132" set:html={plate(id)}/></div>
+ <div class="desc">
+ <h2>{t(zh,eng)}<span aria-hidden="true">↗</span></h2>
+ <p>{prompts[id][+en]}</p>
+ <small>{k===0?t('算法教程','Walkthrough'):types[k]}<span> / </span>{k||i<3?t('可调参数','Interactive'):t('C++ 逐步执行','C++ trace')}</small>
+ </div>
+ </a>)}</div></>)}
+ <p hidden role="status">{t('没找到这个实验。试试其他关键词，或切换到全部。','No labs found. Try another word or select All.')}</p>
+ </lab-directory>
+ <footer><a href={prefix+'/posts/connect6/?game=1&ply=13#lab'}>{t('在六子棋里看一次蒙特卡洛树搜索','Explore Monte Carlo tree search in Connect6')} →</a></footer>
+ </article>
+</MainGridLayout>
+<script>
+if(!customElements.get('lab-directory'))customElements.define('lab-directory',class extends HTMLElement{
+ connectedCallback(){
+ const controls=this.querySelectorAll('button'),search=this.querySelector('input')!
+ let current=0
+ const filter=()=>{
+ const term=search.value.trim().toLowerCase()
+ let n=0
+ this.querySelectorAll<HTMLElement>('[data-type],[data-chapter]').forEach(a=>{
+   a.hidden=(current!==0&&current!==Number(a.dataset.type??2))||!a.dataset.name!.includes(term)
+   if(!a.hidden)n++
+ })
+ this.querySelector('p[role]')!.toggleAttribute('hidden',n>0)
+ controls.forEach((k,j)=>k.setAttribute('aria-pressed',String(j===current)))
+ }
+ controls.forEach((button,i)=>button.onclick=()=>{current=i;filter()})
+ search.oninput=filter
+ filter()
+ }
+})
+</script>
+<style>
+.sheets:has(a:not([hidden])){margin-bottom:38px}
+.extras{font:500 27px var(--book);margin:0 0 18px}
+.extras:not(:has(+.sheets>a:not([hidden]))){display:none}
+
+.toolbar,nav,.lookup, .desc h2{display:flex;align-items:center}
+.toolbar{justify-content:space-between;border-bottom:1px solid var(--home-rule);margin:0 0 28px;font-family:var(--caption)}
+nav{gap:32px}button{display:flex;align-items:baseline;gap:8px;color:var(--home-muted);padding:13px 0;border-bottom:3px solid transparent;margin-bottom:-1px}
+button[aria-pressed=true]{border-color:currentColor;color:var(--home-seal);font-weight:600}
+button small{font:14px var(--caption);font-variant-numeric:tabular-nums}
+.lookup{gap:8px;padding:5px 12px;color:var(--home-muted);border:1px solid var(--home-rule);border-radius:24px;background:var(--lab-sheet);margin-bottom:6px}
+.lookup:focus-within{border-color:var(--home-seal)}
+.lookup input{font-size:14px;background:none;outline:none;width:154px}
+.sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.sheets a{background:var(--lab-sheet);border-radius:17px;padding:7px;box-shadow:0 4px 16px #27346606,0 1px 2px #2734660a;border:1px solid var(--lab-edge)}
+.sheets a[hidden]{display:none}
+.ink-0{--tint:#a7c1ff;--pen:#355bd4}.ink-1{--tint:#85dac7;--pen:#007c74}.ink-2{--tint:#d4baff;--pen:#7450c7}
+.plate{--tile:color-mix(in srgb,var(--lab-sheet),var(--tint) 26%);--signal:#e96539;background-color:var(--tile);color:var(--pen);border-radius:11px;background-image:radial-gradient(color-mix(in srgb,currentColor 15%,transparent) .75px,transparent .9px);background-size:13px 13px;overflow:hidden}
+:global(.dark) .plate{color:var(--tint);--signal:#ffc089;--tile:color-mix(in srgb,var(--lab-sheet),var(--tint) 10%)}
+.plate svg{width:100%;height:145px;font-family:var(--lab-mono)}
+.desc{padding:19px 16px 9px}
+.desc h2{justify-content:space-between;gap:.5em;font:600 21px/1.35 var(--caption);letter-spacing:-.02em}
+h2 span{font:21px var(--caption);color:var(--home-muted)}
+.desc p{color:var(--home-muted);font:15px/1.65 var(--caption);margin:8px 0 16px}
+.desc small{display:flex;gap:7px;color:var(--home-muted);font:12px var(--caption)}
+.desc small span{opacity:.5}
+a:hover h2 span{color:inherit}
+@media(prefers-reduced-motion:no-preference){.sheets a,.plate svg{transition:transform .25s,box-shadow .25s}.sheets a:hover{transform:translateY(-4px);box-shadow:0 12px 30px #2f549913}.sheets a:hover svg{transform:scale(1.06)}}
+footer{padding:30px 0;color:var(--home-seal)}footer a:hover{text-decoration:underline}
+@media(max-width:920px){.sheets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.toolbar{flex-wrap:wrap;gap:12px;flex-direction:column-reverse;align-items:stretch}.sheets{grid-template-columns:1fr}nav{justify-content:space-between}.lookup input{width:100%}}
+</style>

@@ -7,6 +7,7 @@ const duration=(s:number)=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 const minutes=Math.round(album.tracks.reduce((s,t)=>s+t.seconds,0)/60)
 ---
 <div id="score" class:list={['ost',slug]}>
+ <a href={(english?'/en':'')+'/favorites/#music'}>← {english?'Record shelf':'唱片架'}</a>
  <div class="sleeve">
   <img src={album.cover} alt={album.name} width="400" height="400" loading="lazy"/>
   <div>

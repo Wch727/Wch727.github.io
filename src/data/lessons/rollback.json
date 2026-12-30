@@ -1,0 +1,58 @@
+{
+  "input": "4 7\n0 1 2\n0 3 4\n0 4 1\n2 2 3\n1 4 1\n2 2 3\n2 1 2",
+  "output": "1\n0\n1",
+  "lines": [
+    [
+      "昨晚连通的两个点，今天还连通吗？",
+      "Are the vertices still connected?"
+    ],
+    [
+      "给定 n 个编号从 1 开始的顶点，初始没有边。已知全部 q 次操作，依次加入或删除一条无向边，或询问此刻两点是否连通。允许重边，只有最后一份被删除后，这条边才消失。",
+      "Start with n isolated vertices numbered from 1. All q operations are known in advance. Add or remove one copy of an undirected edge, or test connectivity at that instant. Parallel edges remain until their last copy is removed."
+    ],
+    [
+      "普通并查集只记住哪些点在一起。删掉一条边后，它无从判断还有没有另一条路。即使倒序处理，加边和删边也只是互换了身份。",
+      "A DSU remembers components, not alternate routes. Reversing time still leaves deletions when both kinds of updates exist."
+    ],
+    [
+      "把删除改写成生效时间",
+      "Turn deletions into lifetimes"
+    ],
+    [
+      "一条边在 l 时刻加入、r 时刻删除，就在半开区间 [l,r) 有效。把这段时间拆成线段树上若干个完整节点。遍历到一个节点，就加入覆盖它的边。",
+      "An edge inserted at l and removed at r lives on [l,r). Decompose this interval into canonical nodes of a time segment tree. Apply their edges on entry."
+    ],
+    [
+      "进入节点时记下历史栈大小。合并时把小树接到大树下，记录被挂的根和大树原来的大小。离开节点时按相反顺序撤销，直到栈回到入口长度。",
+      "Save the stack size on entry. Attach the smaller tree to the larger, recording the attached root and previous size. Pop changes in reverse order on exit."
+    ],
+    [
+      "snapshot → merge → visit → rollback",
+      "snapshot → merge → visit → rollback"
+    ],
+    [
+      "演示单独展开并查集这一步。看第三次合并后 2 和 3 何时连通，再退一步，检查 1 和 2 是否仍在一起。",
+      "The trace isolates the DSU. Watch the third merge connect 2 and 3. Undo it and check whether 1 and 2 remain together."
+    ],
+    [
+      "为什么查询时一条边都不会多？",
+      "Why is the leaf exact?"
+    ],
+    [
+      "每个生效区间被拆成不重叠的节点。到达时刻 t 的叶子时，有效边恰好在路径上出现一次。离开左子树时撤销它独有的合并，右边就不会继承过期的边。",
+      "Canonical intervals are disjoint. Each active edge occurs exactly once on the path to time t. Rolling back on exit prevents expired edges leaking to the next subtree."
+    ],
+    [
+      "输入 n q，操作为 type u v。0 加边，1 删除一份，2 查询并输出 0 或 1。重复边按份数计，删除必须合法。",
+      "Read n q and operations type u v. Use 0 to add, 1 to remove a live copy, 2 to query and print 0 or 1. Repeated edges are counted."
+    ],
+    [
+      "按大小合并让树高至多 O(log n)。不要直接套路径压缩，否则查找也要记账。总时间 O(q log q log n + n)，空间 O(n + q log q)。",
+      "Union by size bounds height by O(log n). Path compression would require logging find operations too. Time O(q log q log n + n), space O(n + q log q)."
+    ]
+  ],
+  "example": [
+    "2 和 3 原本可沿 2 → 1 → 4 → 3 相连。删掉 4 与 1 之间的边后它们断开，1 和 2 仍连通。",
+    "The path 2 → 1 → 4 → 3 breaks when 4–1 is removed. Vertices 1 and 2 remain connected."
+  ]
+}

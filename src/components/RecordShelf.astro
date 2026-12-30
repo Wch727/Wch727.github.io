@@ -1,6 +1,7 @@
 ---
 import { musicians } from '../data/musicians'
 import {artistNamesEn} from '../data/favorite-titles-en'
+import albums from '../data/soundtracks.json'
 import recordings from '../data/recordings.json'
 const {english=false}=Astro.props
 const colors=['#43596a','#665a7b','#b36d46','#4e7c70','#83677e','#547795','#b85c69']
@@ -25,7 +26,15 @@ const colors=['#43596a','#665a7b','#b36d46','#4e7c70','#83677e','#547795','#b85c
  </a>})}
  </div>
 </record-shelf>
+<div class="scores">
+ <strong>{english?'Film scores':'电影原声'}</strong>
+ {Object.entries(albums).map(([slug,album])=><a href={(english?'/en':'')+'/favorites/works/'+slug+'/#score'}><img src={album.cover} alt="" width="64" height="64" loading="lazy"/><span>RADWIMPS<br/>{album.name} ↗</span></a>)}
+</div>
 <style>
+.scores,.scores a{display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+.scores{margin:2em 0;padding-block:1.4em;border-top:1px solid #85999a60;justify-content:space-between}
+.scores a{font-size:15px;line-height:1.6}
+
 mood-disc{display:block;margin:2em 0;padding:1.2em;border-block:1px solid #85999a60}mood-disc button{margin:12px 18px 12px 0}mood-disc button[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}mood-disc a{display:flex;align-items:center;gap:16px}mood-disc img{border-radius:50%}
 </style>
 <script>

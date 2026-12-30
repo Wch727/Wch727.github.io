@@ -1,5 +1,7 @@
 ---
 import MainGridLayout from '../layouts/MainGridLayout.astro'
+import {media} from './film-media'
+const atlas=Astro.url.pathname.includes('/atlas')
 const en=Astro.url.pathname.startsWith('/en/')
 const t=(a:string,b:string)=>en?b:a
 const prefix=en?'/en':''
@@ -7,7 +9,7 @@ const events=[
  ['2025.05',t('毕业纪念册','Graduation album'),t('学校让每个人交一张照片，再写一段成人感言。我交了这篇。','Our school asked each of us for a photo and a few words on turning eighteen. This was mine.'),'posts/rain-and-cherry-blossoms'],
  ['2025.09',t('北京 · 人大','Beijing · RUC'),t('在高瓴人工智能学院读本科。','Started my degree at the Gaoling School of Artificial Intelligence.'),'about'],
  ['2025.12',t('六子棋','Connect6'),t('首届北京市大学生“人工智能+”创新大赛，六子棋季军。现在可以回看模型自己和自己下的棋了。','Third in Connect6 at the Beijing student AI competition. The models can now play each other here.'),'posts/connect6'],
- ['2026',t('乐山','Leshan'),t('开始参加 ICPC 和 CCPC。这一年，在乐山拿了一块铜牌。','My first year competing in ICPC and CCPC. We took bronze at CCPC Leshan.'),'posts/algorithm-notebook']
+ ['2026',t('乐山','Leshan'),t('开始参加 ICPC 和 CCPC。这一年，在乐山拿了一块铜牌。','My first year competing in ICPC and CCPC. We took bronze at CCPC Leshan.'),'contests']
 ]
 const places=[
  ['your-name','須賀神社 · 男坂','35.685','139.723',t('两个人在阶梯上擦肩。','Two strangers pass on the stairs.')],
@@ -17,32 +19,65 @@ const places=[
  ['fireflies','上色見熊野座神社','32.824','131.158',t('石灯笼一直排进杉树林。','Stone lanterns lead into the cedar grove.')]
 ]
 ---
-<MainGridLayout title={t('来时路','Along the Way')} lang={en?'en':'zh-CN'}>
-<route-book data-pagefind-body>
+<MainGridLayout title={atlas?t('取景地地图','Film map'):t('来时路','Along the Way')} lang={en?'en':'zh-CN'}>
+<route-book class="journal" data-pagefind-body>
+{!atlas?<>
 <small>WANGLES　／　01　　2025 —</small>
 <h1>{t('来时路','Along the Way')}</h1>
 {events.map(([date,title,note,path])=><details open><summary><time>{date}</time>{title}</summary><a href={prefix+'/'+path+'/'}>{note} ↗</a></details>)}
-<section id="map"><small>02　／　JAPAN</small><h2>映画の中を歩く</h2>
+<a id="map" href={prefix+'/atlas/'}>映画の中を歩く　/　{t('取景地地图','Film map')} ↗</a>
+</>:<section id="map"><a href={prefix+'/favorites/'}>← {t('喜欢的作品','Favorites')}</a><h1 lang="ja">映画の中を歩く</h1>
 <p>{t('电影里的五站。选一个地名，看看它在地图上的位置。','Five film locations. Choose a stop to see the neighborhood.')}</p>
-<nav>{places.map(([slug,name,lat,lon,note],i)=><button aria-pressed={i===0} data-lat={lat} data-lon={lon} data-slug={slug} data-note={note}>{name}</button>)}</nav>
+<nav>{places.map(([slug,name,lat,lon,note],i)=><button aria-pressed={i===0} data-still={media[slug].images[0]} data-lat={lat} data-lon={lon} data-slug={slug} data-note={note}>{name}</button>)}</nav>
+<div class="map-pair">
+<img class="still" alt={t('电影剧照','Film still')} referrerpolicy="no-referrer"/>
 <iframe title={t('取景地周边地图','Film neighborhood')} loading="lazy" referrerpolicy="no-referrer"></iframe>
+</div>
+<div class="save"><button class="bookmark" aria-pressed="false" data-off={t('想去','Save stop')} data-on={t('已收藏','Saved')}></button><a class="osm" target="_blank" rel="noopener noreferrer">{t('按地名查地图','Look up this place')} ↗</a></div>
 <a class="stop" href={prefix+'/favorites/works/your-name/'}><img width="54" height="78" loading="lazy" src="/assets/posters/your-name.webp" alt=""/><span>{places[0][4]}</span> ↗</a>
-</section>
+</section>}
 </route-book>
 </MainGridLayout>
 <script>
 if(!customElements.get('route-book'))customElements.define('route-book',class extends HTMLElement{
  connectedCallback(){
- const buttons=this.querySelectorAll('button'),a=this.querySelector<HTMLAnchorElement>('.stop')!
- buttons.forEach(b=>b.onclick=()=>{
+ if(!this.querySelector('iframe'))return
+ const buttons=this.querySelectorAll<HTMLButtonElement>('nav button'),a=this.querySelector<HTMLAnchorElement>('.stop')!
+ const save=this.querySelector<HTMLButtonElement>('.bookmark')!,img=this.querySelector<HTMLImageElement>('.still')!
+ let current=''
+ const saved=new Set<string>()
+ try{for(const key of JSON.parse(localStorage.getItem('film-stops')||'[]'))saved.add(key)}catch{}
+ const paint=()=>{
+ buttons.forEach(b=>b.classList.toggle('saved',saved.has(b.dataset.slug!)))
+ const on=saved.has(current)
+ save.setAttribute('aria-pressed',String(on))
+ save.textContent=(on?'★ '+save.dataset.on:'☆ '+save.dataset.off)
+ }
+ save.onclick=()=>{
+ if(saved.has(current))saved.delete(current)
+ else saved.add(current)
+ try{localStorage.setItem('film-stops',JSON.stringify([...saved]))}catch{}
+ paint()
+ }
+ const show=(b:HTMLButtonElement)=>{
  const {lat,lon,slug,note}=b.dataset,x=Number(lon),y=Number(lat)
- this.querySelector('iframe')!.src='https://www.openstreetmap.org/export/embed.html?bbox='+[x-.014,y-.008,x+.014,y+.008].join(',')+'&layer=mapnik'
+ current=slug!
+ this.querySelector('iframe')!.src='https://www.openstreetmap.org/export/embed.html?bbox='+[x-.028,y-.018,x+.028,y+.018].join(',')+'&layer=mapnik'
+ this.querySelector<HTMLAnchorElement>('.osm')!.href='https://www.openstreetmap.org/search?query='+encodeURIComponent(b.textContent!.split(' · ')[0])
  buttons.forEach(v=>v.setAttribute('aria-pressed',String(v===b)))
  a.href=a.href.replace(/works\/[^/]+/,'works/'+slug)
  a.querySelector('span')!.textContent=note!
  a.querySelector('img')!.src='/assets/posters/'+slug+'.webp'
- })
- buttons[0].click()
+ img.onerror=()=>{img.onerror=null;img.src=a.querySelector('img')!.src}
+ img.src=b.dataset.still!
+ paint()
+ const url=new URL(location.href)
+ if(url.searchParams.has('film')||current!==buttons[0].dataset.slug)url.searchParams.set('film',current)
+ if(location.pathname.includes('/atlas')&&url.href!==location.href)history.replaceState(history.state,'',url)
+ }
+ buttons.forEach(b=>b.onclick=()=>show(b))
+ const film=new URL(location.href).searchParams.get('film')
+ show([...buttons].find(b=>b.dataset.slug===film)??buttons[0])
  }
 })
 </script>
@@ -52,6 +87,11 @@ h1,h2{font-size:clamp(28px,5vw,48px);margin:8px 0 36px}small,time{font:14px mono
 details{border-left:1px solid #81a8ac;margin-left:6px;padding:0 0 30px 26px}
 summary{list-style:none;cursor:pointer;font-size:21px}summary:before{content:'';display:inline-block;width:13px;height:13px;background:#51868a;border-radius:50%;margin:0 20px 0 -33px}
 details a{display:block;margin:8px 0;opacity:.8}a:hover{color:#478e99}
-section{margin-top:56px;scroll-margin-top:90px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;font-size:15px}
+section{margin-top:0;scroll-margin-top:90px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;font-size:15px}
 button[aria-pressed=true]{border-bottom:2px solid #51868a}iframe{width:100%;height:340px;border-radius:14px} .stop{display:flex;align-items:center;gap:18px;margin-top:18px}
+route-book.journal{max-width:1000px;margin:36px auto}
+.map-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.still,iframe{width:100%;object-fit:cover;height:clamp(218px,28vw,325px);border-radius:0}
+.saved:before{content:'★ ';color:var(--home-gold)}.save{display:flex;justify-content:space-between;font-size:15px;padding:16px 0}
+@media(max-width:740px){.map-pair{grid-template-columns:1fr}.still{height:auto;aspect-ratio:16/9}}
 </style>

@@ -66,10 +66,10 @@ body {
 }
 
 /* The grid stays mounted across visits, so use the current main content. */
-#main-grid:has(.home-overview,.journal,.note-contents,.favorites-journal) { grid-template-columns:minmax(0,1fr); max-width:1120px }
-#main-grid:has(.home-overview,.journal,.note-contents,.favorites-journal) > #sidebar { display:none }
-#main-grid:has(.home-overview,.journal,.note-contents,.favorites-journal) > main { grid-column:1/-1 }
-body:has(.journal,.note-contents) #banner-wrapper { display:none }
+#main-grid:has(.home-overview,.journal,.essay-reading,.note-contents,.favorites-journal) { grid-template-columns:minmax(0,1fr); max-width:1120px }
+#main-grid:has(.home-overview,.journal,.essay-reading,.note-contents,.favorites-journal) > #sidebar { display:none }
+#main-grid:has(.home-overview,.journal,.essay-reading,.note-contents,.favorites-journal) > main { grid-column:1/-1 }
+body:has(.journal,.essay-reading,.note-contents) #banner-wrapper { display:none }
 body:has(.journal) #main-panel { padding-top:0 }
 .journal {
   width:min(calc(100% - 40px),1000px);
@@ -161,7 +161,7 @@ archive-index a:hover time { color:inherit }
   #navbar > .card-base { width:calc(100% - 28px) }
   #navbar #language-switch { padding-inline:4px }
   .letter { display:block }
-  body:has(.journal,.note-contents) #mascot-pat { scale:.62; transform-origin:right bottom }
+  body:has(.journal,.essay-reading,.note-contents) #mascot-pat { scale:.62; transform-origin:right bottom }
   archive-index nav { gap:5px 16px }
   .letter aside img { float:right; width:clamp(64px,16vw,115px); margin:0 0 12px 14px }
   .letter nav { display:none }
@@ -234,3 +234,7 @@ archive-index details div { display:flex; flex-wrap:wrap; gap:3px 18px; padding:
 .note-contents li::marker { color:var(--home-gold); font-size:12px }
 .note-contents li a { display:block; padding-block:5px }
 .note-contents a:hover { text-decoration:underline; text-underline-offset:4px }
+
+@media(max-width:760px) {
+ body:has(project-lab,stats-station,.essay-reading,.experiment,route-book) :is(#nailoong-companion,#mascot-restore){display:none!important}
+}

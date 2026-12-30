@@ -1,4 +1,5 @@
 ---
+import '../styles/connect6.css'
 import Network from './Network.astro'
 import {labs,posts,type Topic} from '../data/labs'
 const {slug,english=false,demo}=Astro.props
@@ -6,7 +7,7 @@ const topic=(Object.keys(posts) as Topic[]).find(k=>posts[k]===slug)
 const directory=topic!==undefined && demo===undefined
 const stats=topic==='statistics'&&demo>0
 const labels:Record<string,string[]>={
- 'connect6':['来下一局','Play Connect6'],
+ 'connect6':['对弈与复盘','Play & replay'],
  'algorithm-notebook':['算法推演','Algorithm traces'],
  'claude-statusline':['终端实录','Status line'],
  'video-transcriber':['听写与校对','Caption editor'],
@@ -22,7 +23,7 @@ const labels:Record<string,string[]>={
  <span>{String(i+1).padStart(2,'0')}</span>{english?en:zh}<small>{topic==='algorithms'&&i>=3?'C++':(english?'Try':'交互')} ↗</small></a>)}</nav>
 </details>}
 {!directory&&!stats&&labels[slug]&&<project-lab data-demo={demo} id="lab" data-kind={slug} lang={english?'en':'zh'}>
- <header>{labels[slug][english?1:0]} <small>Interactive　/　{english?'Demo':'演示'}</small>{slug==='connect6'&&<button class="hidden-pet" aria-label={english?'Found Nailoong':'找到奶龙了'} aria-pressed="false"></button>}</header>
+ {slug==="connect6" ? <h1 data-pagefind-meta="title">{english?"Connect6":"六子棋"} <em>{english?"Play & replay":"Connect6"}</em></h1> : <header>{labels[slug][english?1:0]} <small>Interactive　/　{english?'Demo':'演示'}</small></header>}
  <div class="lab-tools"></div>
  <output></output>
  {slug==='connect6'&&<details><summary>{english?'How to read these games':'棋谱与模型说明'}</summary>
@@ -38,6 +39,13 @@ import {station} from './stats'
 customElements.define('stats-station',class extends HTMLElement{connectedCallback(){this.replaceChildren();station(this,(a,b)=>this.lang==='en'?b:a)}})
 </script>
 <style is:global>
+.lab-tools canvas[hidden],.lab-tools [hidden]{display:none!important}
+.lab-tools .search-log{order:5;width:100%;min-width:0;overflow:auto}
+.search-log :is(input,table){width:100%;font:14px/1.8 monospace;text-align:center}
+.search-log .visited{background:#56b7ab33}
+.search-log .branch{color:var(--home-seal);padding:10px 0}
+.lab-tools button:disabled{opacity:.45}
+
 .lab-index{margin:2rem auto;color:var(--home-ink);scroll-margin-top:90px;font:16px/1.6 var(--book)}
 .lab-index summary{font-size:22px;cursor:pointer;margin-bottom:14px}
 .lab-index nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 28px}

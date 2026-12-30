@@ -1,0 +1,30 @@
+---
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+const en=Astro.url.pathname.startsWith('/en/')
+const t=(a:string,b:string)=>en?b:a
+const prefix=en?'/en':''
+const section=Astro.url.pathname.split('/').filter(Boolean).pop()
+const papers=section==='papers'
+const title=papers?t('论文与实验','Reading notes'):t('算法竞赛','Programming contests')
+const entries=papers?[
+ ['Sonata',t('每道题都值得多想一会儿吗？','Does every question need more time?'),t('同一道题让 Qwen3-8B 直接答 32 次，看看它能答对几次。复现里最有意思的一步，是在模型还没写下第一个字时，就从隐藏状态里猜这个比例。笔记写到了怎么训练这个预测器，最终的对照实验还没做完。','I let Qwen3-8B answer a question 32 times without deliberating. Can a small network predict the fraction of correct answers before the first token? My notes cover training the predictor. The final comparison is still open.'),'sonata-notes',t('复现笔记','Reproduction notes')],
+ ['Agent memory',t('上下文快满了，留下什么？','What should an agent keep?'),t('做 OpenClaw 插件时，我关心的是怎么少花一点 token，又让下一步用得上前面做过的事。我跑过 WildClawBench、ClawBench、PinchBench、SWE 和 LiveClawBench。下面是还在开发的上下文压缩插件。','While writing an OpenClaw plugin, I’ve been thinking about which parts of a long task the next step actually needs. I’ve run WildClawBench, ClawBench, PinchBench, SWE and LiveClawBench. My context compression plugin is still in development.'),'lean-context',t('看插件原型','Plugin prototype')]
+]:[
+ ['2026 · CCPC',t('乐山站　铜牌','Leshan　Bronze'),t('2026 年，我开始参加 ICPC 和 CCPC。平时训练用的那份算法模板，是我和 Codex 一起整理的。','I started competing in ICPC and CCPC in 2026. I put together my practice notebook with Codex.'),'algorithm-notebook',t('翻翻算法模板','Algorithm notebook')]
+]
+---
+<MainGridLayout title={title} lang={en?'en':'zh-CN'}>
+<article class="journal" data-pagefind-body>
+ <a href={prefix+'/learning/'}>← {t('知识笔记','Study notes')}</a>
+ <header class="journal-head"><h1>{title}</h1></header>
+ {entries.map(([date,name,note,path,label])=><section><small>{date}</small><div><h2>{name}</h2><p>{note}</p><a href={prefix+'/posts/'+path+'/'}>{label} ↗
+</a></div></section>)}
+ <a href={prefix+'/labs/'}>{t('去实验室','Explore the labs')} →</a>
+</article>
+</MainGridLayout>
+<style>
+.journal{max-width:900px}header{margin-top:1.3em}section{scroll-margin-top:90px;display:grid;grid-template-columns:24% 1fr;gap:20px;border-top:1px solid var(--home-rule);padding:2em 0}
+h2{font:400 1.55em/1.4 var(--book)}a,small{color:var(--home-seal);font:15px/2 var(--caption)}
+p{margin:16px 0}a:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:680px){section{grid-template-columns:1fr;gap:8px}}
+</style>

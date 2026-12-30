@@ -1,0 +1,58 @@
+{
+  "input": "3\nhe\nshe\nhers\nushershe",
+  "output": "5",
+  "lines": [
+    [
+      "读到一个 e，为什么能命中两个词？",
+      "Two matches at one e"
+    ],
+    [
+      "给定 n 个非空模式串和一个文本串，字符均为小写英文字母。求所有模式串在文本中出现的次数之和。允许重叠，同一位置可以匹配多个模式，输入中重复的模式分别计数。",
+      "Count all occurrences of n nonempty patterns in a text, all in lowercase English letters. Count overlaps, simultaneous matches and duplicate patterns separately."
+    ],
+    [
+      "逐词跑 KMP 要重复扫描文本。用 Trie 能让模式串共用前缀，可从每个位置重新出发仍然会反复读同一段文本。",
+      "Running KMP separately scans the text once per word. A trie shares prefixes, but restarting it at every text position still repeats work."
+    ],
+    [
+      "失配后，保留还能用的后缀",
+      "Keep the longest usable suffix"
+    ],
+    [
+      "把词典插入 Trie，词尾的 cnt 加一。读到 she 后，接下来如果是 r，虽然没有 sher 这条路径，但 she 的后缀 he 可以接 r。",
+      "Insert words into a trie and increment cnt at each terminal. After she, the next letter r cannot extend sher along a trie edge, but the suffix he can extend to her."
+    ],
+    [
+      "令 fail[v] 指向 v 的最长真后缀中仍是词典前缀的那个节点。按 BFS 顺序构造。若 v 有儿子 u，边标 c，就从 fail[v] 沿 c 找到 u 的失配目标。没有儿子的边则直接继承失配目标的转移。根的孩子单独指向根。",
+      "The failure link points to the longest proper suffix that is a trie prefix. Build in BFS order. For a child u on c, follow c from fail[v] to find fail[u]. Fill missing transitions from the failure state. Root children fail to the root."
+    ],
+    [
+      "cnt[v] ← cnt[v] + cnt[fail[v]]",
+      "cnt[v] ← cnt[v] + cnt[fail[v]]"
+    ],
+    [
+      "把进度拉到下标 3，当前读到第一个 e。观察 p、nxt[p]、cnt[p]。再走到下标 4，看失配后为什么可以接着匹配 r。",
+      "Stop at index 3, the first e. Inspect p, nxt[p] and cnt[p]. Advance to index 4 to see how the r is consumed."
+    ],
+    [
+      "只数当前节点会漏掉 he",
+      "Counting only the terminal misses he"
+    ],
+    [
+      "每个以当前位置结尾的模式都在当前状态或它的 fail 链上。短串先出队，所以可以预先把计数传下来。两个 e 各贡献 2，中间的 s 还结束了 hers，合起来是 5。",
+      "All patterns ending here lie at the current state or on its failure chain. BFS propagates shorter counts first. Each e contributes two and the middle s completes hers, giving five."
+    ],
+    [
+      "先输入模式数 n，再输入 n 个非空小写串，最后输入文本。模式总长不超过 200000，重复的词分别计数。模板中 nxt 表示 fail。",
+      "Read n nonempty lowercase patterns followed by the text. Total pattern length is at most 200000. Duplicate words count separately. The template calls failure links nxt."
+    ],
+    [
+      "总模式长 P、文本长 T，固定 26 个字母。时间 O(26P + T)，自动机空间 O(26P)。构建后缺边已补全，不能把补出的边当成 Trie 原边再建一次。",
+      "For total pattern length P and text length T, time O(26P + T), automaton space O(26P). Filled transitions are no longer raw trie edges. Do not build twice."
+    ]
+  ],
+  "example": [
+    "he 和 she 各出现两次，hers 出现一次，共 5 次。",
+    "he and she occur twice each and hers once, giving 5."
+  ]
+}

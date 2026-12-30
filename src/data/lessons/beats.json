@@ -1,0 +1,58 @@
+{
+  "input": "8 3\n8 3 8 2 7 4 5 1\n2 0 7\n1 0 7 6\n2 0 7",
+  "output": "38\n33",
+  "lines": [
+    [
+      "把超过上限的数削平",
+      "Capping a range"
+    ],
+    [
+      "给定长度为 n 的整数数组，按顺序执行 q 次操作。修改把闭区间 [l,r] 内每个 a[i] 替换为 min(a[i],x)，查询输出该区间当前的元素和。每次修改对后续操作生效。",
+      "Process q operations on n integers in order. An update replaces every a[i] in the inclusive interval [l,r] by min(a[i],x). A query prints the current sum over that interval."
+    ],
+    [
+      "逐个改要扫完整段。只存和也不够，[8, 2] 和 [5, 5] 的和相同，上限设为 6，新的和却分别是 8 和 10。要想省掉下探，至少得知道谁会变。",
+      "Scanning each range is costly. A sum alone cannot distinguish [8, 2] from [5, 5]. Capping at six gives sums of eight and ten. We need to know which elements change."
+    ],
+    [
+      "什么时候能在父节点停下？",
+      "When can we stop at a parent?"
+    ],
+    [
+      "维护最大值 M、严格次大值 S、最大值出现次数 c 和区间和。如果 x ≥ M，整段跳过。如果 S < x < M，只有最大值会变，直接扣掉差额即可。全段相同时令 S 为负无穷。",
+      "Store maximum M, strict runner-up S, multiplicity c of M, and sum. Skip x ≥ M. For S < x < M only maxima change. A uniform segment has S equal to negative infinity."
+    ],
+    [
+      "若 x ≤ S，就下推标记，分别处理两侧再合并。特别是 x = S 时，两组数会合并，原来的 c 已经不够用。下推时把超过父节点最大值的孩子也压到这个上限。",
+      "If x ≤ S, push deferred changes, recurse, then merge. At equality two groups coalesce and the old c no longer suffices. When pushing, cap any child maximum above its parent’s maximum."
+    ],
+    [
+      "sum ← sum − (M − x) × c",
+      "sum ← sum − (M − x) × c"
+    ],
+    [
+      "先试 7，再试 6。根的严格次大值正好是 7。看左半段 [8, 3, 8, 2]，为什么上限为 6 时不用继续走到叶子？",
+      "Try seven, then six. The root’s runner-up is seven. In [8, 3, 8, 2], why can a cap of six stop before reaching a leaf?"
+    ],
+    [
+      "左边减四，右边减一",
+      "Four off the left, one off the right"
+    ],
+    [
+      "左边的 S 是 3，两个 8 一起变成 6。右边的 S 是 5，只有一个 7 变成 6。两边都满足严格不等式，合并后得到 33。",
+      "The left runner-up is three, so both eights drop to six. The right runner-up is five, so only seven drops to six. Both ranges qualify for a direct update."
+    ],
+    [
+      "读入 n q 和数组。下标从 0 开始，区间两端都包含。1 l r x 表示取小，2 l r 输出和。模板还支持其他操作，本题只用这两种。",
+      "Read n q and the array. Use zero-based inclusive ranges. Operation 1 l r x caps values and 2 l r prints the sum. Other template operations are unused."
+    ],
+    [
+      "只做取小和求和时，总时间 O((n+q) log n)，空间 O(n)。一次更新可能很慢，但完全覆盖还得下探时，该节点的不同值数会减少。每次部分覆盖只在两条边界路径上至多各增加一个新值。",
+      "For caps and sums only, total time is O((n+q) log n) and space O(n). A forced descent under full coverage removes a distinct value at that node. Partial coverage introduces at most one value per boundary node."
+    ]
+  ],
+  "example": [
+    "两个 8 和一个 7 被降到 6，总和减少 2 + 2 + 1，从 38 变成 33。",
+    "Clipping two 8s and a 7 to 6 reduces 38 by 2 + 2 + 1 to 33."
+  ]
+}

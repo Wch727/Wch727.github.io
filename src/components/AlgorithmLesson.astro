@@ -1,0 +1,59 @@
+---
+import { Code } from 'astro:components'
+import { readFileSync } from 'node:fs'
+interface Props { id:string; en:boolean }
+const {id,en}=Astro.props
+const t=(zh:string,eng:string)=>en?eng:zh
+type Lesson={example?:[string,string];input:string;output:string;lines:[string,string][]}
+const lessons=import.meta.glob<Lesson>('../data/lessons/*.json',{eager:true,import:'default'})
+const {input,output,lines,example}=lessons['../data/lessons/'+id+'.json']
+const [question,task,slow,idea,first,second,formula,guide,why,proof,format,cost]=lines.map(pair=>t(...pair))
+const file='/examples/'+id+'.cpp'
+const source=readFileSync('public'+file,'utf8')
+---
+<section class="lesson">
+ <nav>
+  <a href="#problem">{t('题目','Problem')}</a>
+  <a href="#idea">{t('思路','Approach')}</a>
+  <a href="#lab">{t('交互推演','Walkthrough')}</a>
+  <a href="#reason">{t('推导','Reasoning')}</a>
+  <a href="#implementation">{t('完整代码','Code')}</a>
+ </nav>
+ <h2 id="problem">{question}</h2>
+ <p>{task}</p>
+ <p>{format}</p>
+ {id==='dinic' && <p>{slow}</p>}
+ <div class="sample">
+  <div><small>{t('样例输入','Input')}</small><pre>{input}</pre></div>
+  <div><small>{t('样例输出','Output')}</small><pre>{output}</pre></div>
+ </div>
+ {example && <p><b>{t("样例说明　","Example · ")}</b>{t(...example)}</p>}
+ {id!=='dinic' && <p>{slow}</p>}
+ <h2 id="idea">{idea}</h2>
+ <p>{first}</p>
+ <p>{second}</p>
+ <p class="formula">{formula}</p>
+ <p>{guide}</p>
+</section>
+<slot/>
+<section class="lesson">
+ <h2 id="reason">{why}</h2>
+ <p>{proof}</p>
+ <p>{cost}</p>
+ <h2 id="implementation">{t('完整实现','Implementation')}</h2>
+ <a href={file} data-no-swup download>{t('下载源文件','Download source')} · GNU C++17 ↓</a>
+ <Code code={source.trim()} lang="cpp" theme="github-dark"/>
+</section>
+<style>
+.lesson{width:min(100%,760px);margin:36px auto 46px;font:18px/1.95 var(--book)}
+nav{display:flex;flex-wrap:wrap;gap:12px 28px;border-block:1px solid var(--home-rule);padding:16px 0}
+a,small{color:var(--home-seal);font:15px var(--caption)}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+h2{font:500 clamp(26px,3vw,36px)/1.38 var(--book);margin-top:40px;scroll-margin-top:95px}
+p{margin:18px 0}
+.sample{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);border-radius:12px;background:var(--lab-sheet);padding:18px 24px;gap:22px}
+.sample div+div{padding-left:22px;border-left:1px solid var(--home-rule)}
+.sample pre{font:16px/1.55 var(--lab-mono);overflow:auto;margin:8px 0;background:#122328;color:#f5fbff;padding:14px 16px;border-radius:6px;font-variant-numeric:tabular-nums}
+.formula{font:italic 24px/1.5 var(--book);text-align:center;color:var(--home-seal);margin:24px auto}
+.lesson :global(pre.astro-code){padding:22px;overflow:auto;font:15px/1.72 var(--lab-mono);border-radius:12px;margin:16px 0}
+</style>

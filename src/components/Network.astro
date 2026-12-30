@@ -8,6 +8,13 @@ const stages=[
  ['GC-Res × 2',t('联系全局','Context'),t('把全盘汇总的信息送回每个位置。','Feed a global summary back to each location.')],
  ['Transformer',t('远处的呼应','Attention'),t('四个注意力头，让相隔很远的落点也能交换信息。','Four attention heads connect even distant intersections.')]
 ]
+const inside=[
+ ['19² × 17 → 19² × 128',t('每个交叉点读取周围 3 × 3 的窗口，同时看 17 个输入通道。边缘补零，卷积后接批归一化和 ReLU。','A padded 3 × 3 convolution reads all 17 channels, followed by batch normalization and ReLU.')],
+ ['128 → 32 → 32 → 128',t('1 × 1 卷积先把通道数压到 32，3 × 3 卷积在窄层里提取棋形，再用 1 × 1 恢复到 128。经过 SE 后才能和原输入逐项相加。','Use 1 × 1 projections around a 3 × 3 convolution. After SE the original width allows an elementwise residual sum.')],
+ ['128 → 8 → 128',t('两层 3 × 3 卷积后，每张特征图对 361 个点求平均。两个全连接层通过 ReLU 和 Sigmoid 得出 128 个权重，各自乘回对应的整张图，再加上捷径。','After two convolutions, average each map across 361 positions. Two dense layers with ReLU and sigmoid produce one gate per channel. Scale the maps before adding the shortcut.')],
+ ['361 × 128 → 1 × 128 → 361 × 128',t('把各位置的特征按权重汇总成一个全局向量。变换后把它加到各个位置，每个点读到同一份全局信息。','Pool the positions with learned weights. Transform the shared context and add it back at every intersection.')],
+ ['361 × 128 → 4 × 361 × 32',t('每个交叉点对应一个向量。每个头都能为这个点单独计算它与全盘 361 个位置的联系。四个头合并后恢复 128 维，前馈层先扩到 256 维再投回 128 维。','Each head relates each intersection to all 361 positions. Merge four heads back to 128 dimensions. The feed-forward layer expands to 256 and projects back to 128.')]
+]
 ---
 <figure class="net">
  <figcaption>{t('从一盘棋，到两个判断','One position, two predictions')}</figcaption>
@@ -27,16 +34,20 @@ const stages=[
  })}
  {i===3&&<circle cx="32" cy="24" r="7" fill="#d99754"/>}
  </svg>
- <div><b>{title}</b> <small>{label}</small><p>{copy}</p></div>
+ <div><b>{title}</b> <small>{label}</small><p>{copy}</p>
+ <details><summary>{t('拆开看','Inside')} · {label}</summary><code>{inside[i][0]}</code><p>{inside[i][1]}</p></details></div>
  </li>)}</ol>
  <svg class="fork" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V7H24V16M50 7H76V16" fill="none" stroke="#79a39a" vector-effect="non-scaling-stroke"/></svg>
  <div class="heads">
- <div><small>π　POLICY</small><b>{t('下一子落哪儿？','Where to play?')}</b><p>{t('361 个位置各有一个分数，排除已占点后得到候选概率。','361 scores become probabilities over legal moves.')}</p></div>
- <div><small>V　VALUE</small><b>{t('这局谁占优？','Who has the edge?')}</b><p>{t('给出 −1 到 1 的估值。越接近 1，当前一方越有利。','A value from −1 to 1. Higher favors the player to move.')}</p></div>
+ <div><small>π　POLICY</small><b>{t('下一子落哪儿？','Where to play?')}</b><p>{t('361 个位置各有一个分数，排除已占点后得到候选概率。','361 scores become probabilities over legal moves.')}</p><details><summary>128 → 64 → 2</summary><p>{t('两次 1 × 1 卷积后展平为 722 个数，全连接层输出 361 个落点分数。','Flatten two maps into 722 inputs and project to 361 move scores.')}</p></details></div>
+ <div><small>V　VALUE</small><b>{t('这局谁占优？','Who has the edge?')}</b><p>{t('给出 −1 到 1 的估值。越接近 1，当前一方越有利。','A value from −1 to 1. Higher favors the player to move.')}</p><details><summary>32 → 64 → 1</summary><p>{t('先把通道降到 32，再对每张图求平均。两层全连接后用 tanh 把结果限制在 −1 到 1。','Pool 32 maps. Two dense layers and tanh give a value between −1 and 1.')}</p></details></div>
  </div>
  <footer>↓　MCTS　{t('结合两项判断，搜索后选出落点。','Search uses both predictions to select a move.')}</footer>
 </figure>
 <style>
+summary{cursor:pointer;color:var(--home-seal);font:14px/2 var(--caption)}
+details[open]{border-left:2px solid var(--home-gold);padding-left:12px;margin-top:6px}
+code{font:14px/2 monospace;color:var(--home-ink);background:transparent}
 .net{max-width:620px;margin:36px auto;padding:clamp(14px,3vw,30px);border-radius:22px;background:color-mix(in srgb,#79a39a 10%,var(--home-paper));color:var(--home-ink);font:16px/1.55 var(--book)}
 figcaption{font-size:clamp(21px,3vw,28px);margin-bottom:18px}ol{list-style:none;padding:0;margin:0}
 .input,li{display:grid;grid-template-columns:18% 1fr;align-items:center;gap:5%;position:relative;padding:12px 0}

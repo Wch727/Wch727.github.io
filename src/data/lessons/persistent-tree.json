@@ -1,0 +1,58 @@
+{
+  "input": "5 3\n3 1 2 1 4\n2 5 2\n1 3 2\n1 5 4",
+  "output": "1\n2\n3",
+  "lines": [
+    [
+      "第 2 到第 5 个数里，谁排第二？",
+      "What ranks second between positions 2 and 5?"
+    ],
+    [
+      "给定长度为 n 的整数数组，数组始终不变。每次查询给出 l、r、k，求闭区间 [l,r] 内的元素从小到大排列后，第 k 个数是多少。重复值按出现次数占据多个位置。",
+      "For each query l, r, k on a fixed array, return the kth smallest element in the inclusive interval [l,r]. Count repeated values with multiplicity."
+    ],
+    [
+      "每次排序都在重做前一次的大量工作。前缀和能相减，前缀里每个数的出现次数当然也能相减。问题是保存 n 张完整频率表太贵。",
+      "Repeated sorting wastes work. Prefix frequency tables subtract just like prefix sums, but copying a full table per prefix is expensive."
+    ],
+    [
+      "让前后两个版本共用节点",
+      "Share nodes between consecutive versions"
+    ],
+    [
+      "先把所有值排序去重，换成 1 到 σ 的排名。线段树按值域划分。第 i 个根记录前 i 个元素的频率。插入一个排名，只复制根到对应叶子的路径，其他子树沿用旧指针。",
+      "Compress values to ranks 1 through σ. Root i stores frequencies in the first i elements. Inserting a rank copies only the root-to-leaf path and shares untouched subtrees."
+    ],
+    [
+      "查询时让两个指针分别从版本 l−1 和 r 出发。若左半边有 c 个数，k ≤ c 就一起往左走，否则跳过这 c 个数，往右找第 k−c 小。",
+      "Descend from versions l−1 and r together. If c elements fall left and k ≤ c, go left. Otherwise discard c elements and seek rank k−c on the right."
+    ],
+    [
+      "c = sum[left(r)] − sum[left(l−1)]",
+      "c = sum[left(r)] − sum[left(l−1)]"
+    ],
+    [
+      "看第二次插入 1 时复制的路径。第一次插入的 3 在右子树，第二个版本可以直接指向那棵右子树。",
+      "Watch the second insertion, a one. The three from the previous version lies on the right, so that entire subtree can be shared."
+    ],
+    [
+      "走到叶子，别忘了还原",
+      "Recover the original value"
+    ],
+    [
+      "对 [2,5]，排名 1、2 共出现三次，先向左。排名 1 出现两次，所以再向左。叶子存的是排名，代码最后通过 b[rank] 输出原值。",
+      "For [2,5], ranks one and two occur three times together. Go left. Rank one occurs twice, so go left again. Use b[rank] to recover the original value."
+    ],
+    [
+      "读入 n q、数组和 q 行 l r k。位置从 1 开始，1 ≤ k ≤ r−l+1，n ≤ 200000。",
+      "Read n q, the array and q triples l r k. Positions are one-based, 1 ≤ k ≤ r−l+1, n ≤ 200000."
+    ],
+    [
+      "建树含排序 O(n log n)，每次查询 O(log(σ+1))，总空间 O(n log(σ+1))。修改旧节点会污染所有共享它的版本。",
+      "Build including sorting in O(n log n). Queries cost O(log(σ+1)), storage O(n log(σ+1)). Mutating a shared node corrupts earlier versions."
+    ]
+  ],
+  "example": [
+    "第一个查询的区间排序后是 [1,1,2,3]，第 2 小仍然是 1。",
+    "The first interval sorts to [1,1,2,3], so the second smallest is 1."
+  ]
+}

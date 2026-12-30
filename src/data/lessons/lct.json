@@ -1,0 +1,58 @@
+{
+  "input": "5 7\n1 2 3 4 5\nlink 1 2\nlink 2 3\nlink 3 4\nlink 4 5\nsum 1 5\ncut 3 4\nsum 1 5",
+  "output": "15\nNA",
+  "lines": [
+    [
+      "一条路断开后，路径和还能查吗？",
+      "What if the road disappears?"
+    ],
+    [
+      "初始有 n 个互不相连的村庄，每个村庄有一个固定整数权值。按顺序加边、删边或查询。只能连接不同连通块，只能删除已有的边，因此图始终是森林。查询两点间唯一路径上的点权和，包含两端。若不连通，输出 NA。",
+      "Start with n isolated vertices with fixed integer weights. Link different components, cut existing edges or query the sum on the unique path including both endpoints. Print NA if disconnected."
+    ],
+    [
+      "每次 DFS 找路，链上一次就要走 n 个点。静态树链剖分依赖固定的父子关系，接上另一棵树后，原来的子树大小和重儿子都可能改变。",
+      "A path search can visit all n vertices. Static heavy-light decomposition relies on subtree sizes and heavy children that links and cuts can change."
+    ],
+    [
+      "能否让刚要查的路径变成一棵搜索树？",
+      "Can the requested path become a search tree?"
+    ],
+    [
+      "把原树分成若干条首选路径。每条路径用一棵 Splay 保存，中序顺序就是从上到下的路径顺序。旋转改变辅助树的形状，保留中序顺序。每个点维护左右子树与自身的权值和。",
+      "Represent each preferred path by a splay tree whose in-order traversal follows the path. Rotations preserve this order. Store the sum of both children and the vertex itself."
+    ],
+    [
+      "access(y) 从 y 向上，每次把当前点伸展到辅助树根，将右儿子换成刚处理的那段路径，再向上接。makeroot(x) 先暴露旧根到 x 的路径，再翻转整段，让 x 成为原树的新根。",
+      "During access(y), splay each visited vertex, replace its right child with the path assembled so far, and climb. makeroot(x) exposes the old root-to-x path and reverses it."
+    ],
+    [
+      "makeroot(x) → access(y) → splay(y)",
+      "makeroot(x) → access(y) → splay(y)"
+    ],
+    [
+      "演示把 1 到 5 连成链，先把 3 设成根，再查 1 到 5。图中只画旋转前的辅助树实边。看一次旋转时，试着按中序读出它涉及的节点。",
+      "The trace links 1 through 5, reroots at 3, then queries 1 to 5. Only auxiliary edges before rotations are drawn. Read the affected nodes in order."
+    ],
+    [
+      "为什么这时可以直接读 sum？",
+      "Why does one sum suffice?"
+    ],
+    [
+      "换根后，根到 y 恰好就是 x 到 y。暴露这条路径并把 y 伸到顶，辅助树里只有路径上的点，旁支不会计入。断边前还得检查 x 是 y 的左儿子且 x 没有右儿子，否则中间还有点。",
+      "After rerooting, the root-to-y path is precisely x to y. Once exposed and splayed, its aggregate excludes side branches. Before cutting, verify that x is the left child of y with no right child of its own."
+    ],
+    [
+      "第一行 n q，第二行 n 个点权。随后 q 行，每行是 link x y、cut x y 或 sum x y。点从 1 编号，每个查询输出一行。",
+      "Read n q, then n vertex weights. Each of the next q lines is link x y, cut x y or sum x y. Vertices start at 1. Print one line per query."
+    ],
+    [
+      "每次操作均摊 O(log n)，空间 O(n)。翻转标记会交换左右方向，旋转前必须从辅助树根向下推。",
+      "Amortized O(log n) per operation, O(n) space. Push reversal flags from the auxiliary root down before rotating."
+    ]
+  ],
+  "example": [
+    "从 1 到 5 依次经过五个村庄，点权和为 15。拆掉 3 与 4 之间的路后，两端不再连通。",
+    "The path from 1 to 5 sums to 15. Cutting 3–4 disconnects the endpoints."
+  ]
+}

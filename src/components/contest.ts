@@ -1,3 +1,4 @@
+import {traceArt} from "./trace-art";
 import traces from "../data/traces.json";
 export function contest(
   box: HTMLElement,
@@ -16,7 +17,7 @@ export function contest(
     return e;
   };
   const index = Number(box.parentElement!.dataset.demo);
-  if (index < 3) {
+  if (index < 2) {
     const items = [
       [
         "Dinic",
@@ -34,15 +35,6 @@ export function contest(
         t(
           "区间取小 · 何时可以一次更新整个节点？",
           "Range chmin · When can a node be updated in one step?",
-        ),
-      ],
-      [
-        "SAM",
-        "03-字符串/后缀自动机SAM",
-        "O(n)",
-        t(
-          "后缀自动机 · 一个字符带来了几个新子串？",
-          "Suffix automaton · How many new substrings does a character add?",
         ),
       ],
     ];
@@ -87,17 +79,14 @@ export function contest(
       num.textContent = i + 1 + " / " + frames.length;
       prev.disabled = i === 0;
       next.disabled = i === frames.length - 1;
-      if (next.disabled) caption.textContent += "　✓ Accepted";
     };
     const reset = () => {
       frames =
         type === 0
           ? flow(t, +select.value)
-          : type === 1
-            ? beats(t, +select.value)
-            : sam(t, select.value);
+          : beats(t, +select.value);
       slider.max = String(frames.length - 1);
-      slider.value = type === 0 ? "1" : type === 2 ? "2" : "0";
+      slider.value = type === 0 ? "1" : "0";
       draw();
     };
     slider.oninput = draw;
@@ -121,13 +110,11 @@ export function contest(
         label.textContent = [
           "cap(A → C)",
           "chmin(0, 7, x)  ·  x",
-          t("输入串", "Input"),
         ][i];
         select.replaceChildren();
         for (const value of [
           ["1", "0"],
           ["7", "6", "5", "4", "3", "2", "1", "8"],
-          ["abbaba", "banana", "ababab", "abbbbbbb"],
         ][i])
           select.add(new Option(value));
         const base =
@@ -150,10 +137,24 @@ export function contest(
   panel.style.cssText = "width:100%;min-width:0;overflow:hidden";
   add("strong", t("C++ 执行记录 · 固定输入", "C++ trace · fixed input"), panel);
   const example = add("pre", "", panel),
-    code = add("pre", "", panel),
+    figure = add("div", "", panel),
+    caption = add("p", "", panel),
+    prev = add("button", t("上一步","Back"), panel),
+    next = add("button", t("下一步","Next"), panel),
     step = add("input", "", panel),
     state = add("div", "", panel),
+    code = add("pre", "", panel),
     link = add("a", "GitHub ↗", panel);
+  panel.className='trace-board'
+  const artPanel=add("div","",panel),sourcePanel=add("div","",panel)
+  const transport=add("div","",artPanel)
+  transport.className="trace-transport"
+  transport.append(prev,step,next)
+  artPanel.prepend(figure)
+  artPanel.append(caption,state)
+  sourcePanel.append(panel.querySelector("strong")!,example,code,link)
+  prev.onclick=()=>{step.stepDown();show()}
+  next.onclick=()=>{step.stepUp();show()}
   step.style.width = "100%";
   step.type = "range";
   step.min = "0";
@@ -167,6 +168,11 @@ export function contest(
     const v = traces[index - 3],
       [line, ...values] = v.rows[+step.value];
     example.textContent = v.main;
+    const art = traceArt(index-3,v.rows,+step.value,t)
+    figure.innerHTML=art.svg
+    caption.textContent=art.note
+    prev.disabled=+step.value===0
+    next.disabled=step.value===step.max
     code.replaceChildren();
     for (
       let i = Math.max(1, line - 3);
@@ -184,7 +190,7 @@ export function contest(
       " / " +
       v.rows.length +
       "　" +
-      v.fields.map((k, i) => k + " = " + values[i]).join("　");
+      v.fields.slice(0,index===3?2:undefined).map((k, i) => k + " = " + values[i]).join("　");
     link.href =
       "https://github.com/Wch727/icpc-algorithm-template/blob/main/" +
       v.file +
@@ -200,9 +206,9 @@ export function contest(
 }
 type Translate = (zh: string, en: string) => string;
 type Frame = { art: string; heading: string; note: string };
-const ink = "#23484a",
+const ink = "#284a8c",
   red = "#a73e2b",
-  muted = "#839993";
+  muted = "#788eae";
 function text(x: number, y: number, s: string, color = ink, size = 18) {
   return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle">${s}</text>`;
 }
@@ -279,7 +285,7 @@ export function flow(t: Translate, cap: number) {
         lx = x + (a - x) * ratio,
         ly = y + (b - y) * ratio;
       art +=
-        rect(lx - 20, ly - 12, 40, 24, "#faf6e9") +
+        rect(lx - 20, ly - 12, 40, 24, "#f4f8ff") +
         text(lx, ly + 6, r[i * 2 + 1] + "/" + c, color);
     });
     xy.forEach(([x, y], i) => {
@@ -287,7 +293,7 @@ export function flow(t: Translate, cap: number) {
         ? level[i] >= 0
         : path.some((e) => to[e] === i || to[e ^ 1] === i);
       art +=
-        `<circle cx="${x}" cy="${y}" r="21" stroke="${on ? red : ink}" stroke-width="2" fill="${on ? red : "#fffdf5"}"/>` +
+        `<circle cx="${x}" cy="${y}" r="21" stroke="${on ? red : ink}" stroke-width="2" fill="${on ? red : "#ffffff"}"/>` +
         text(x, y + 6, names[i], on ? "white" : ink, 19) +
         text(x, y + 42, "d = " + (level[i] < 0 ? "∞" : level[i]), ink, 16);
     });
@@ -471,85 +477,5 @@ export function beats(t: Translate, x: number) {
       frames.length +
       " / 15",
   });
-  return frames;
-}
-
-export function sam(t: Translate, str: string) {
-  const frames: Frame[] = [],
-    next: Record<string, number>[] = [{}, {}],
-    len = [0, 0],
-    link = [0, 0];
-  let last = 1;
-  for (let i = 0; i < str.length; i++) {
-    const ch = str[i],
-      cur = next.length;
-    next.push({});
-    len[cur] = len[last] + 1;
-    let p = last,
-      clone = 0,
-      q = 0;
-    while (p && !next[p][ch]) {
-      next[p][ch] = cur;
-      p = link[p];
-    }
-    if (!p) link[cur] = 1;
-    else {
-      q = next[p][ch];
-      if (len[p] + 1 === len[q]) link[cur] = q;
-      else {
-        clone = next.length;
-        next.push({ ...next[q] });
-        len[clone] = len[p] + 1;
-        link[clone] = link[q];
-        while (p && next[p][ch] === q) {
-          next[p][ch] = clone;
-          p = link[p];
-        }
-        link[q] = link[cur] = clone;
-      }
-    }
-    last = cur;
-    let art = "",
-      count = 0;
-    const w = 540 / Math.max(6, next.length - 1);
-    for (let j = 1; j < next.length; j++) {
-      const x = 38 + (j - 0.5) * w;
-      const color = j === clone ? red : j === cur ? ink : "#92a8a2";
-      const height = 20 * (len[j] - len[link[j]]);
-      count += height / 20;
-      art += rect(
-        x - w * 0.32,
-        198 - 20 * len[j],
-        w * 0.64,
-        Math.max(2, height),
-        color,
-      );
-      art +=
-        text(x, 186 - 20 * len[j], String(len[j]), ink, 16) +
-        text(x, 226, String(j)) +
-        text(x, 266, j === 1 ? "–" : String(link[j]), ink, 16);
-    }
-    art += text(23, 226, "id", ink, 14) + text(24, 266, "link", ink, 14);
-    frames.push({
-      art,
-      heading:
-        str.slice(0, i + 1) +
-        "   ·   " +
-        t("不同子串 ", "Distinct substrings ") +
-        count,
-      note:
-        (clone
-          ? t("克隆状态 ", "Clone ") +
-            q +
-            " → " +
-            clone +
-            t("，重定向后缀链接。", " and redirect suffix links. ")
-          : t("新增状态 ", "New state ") + cur + t("。", ". ")) +
-        t(
-          "柱高为 len[v] − len[link[v]]，相加就是不同子串数。",
-          "Bar heights are len[v] − len[link[v]]. Their sum counts distinct substrings.",
-        ),
-    });
-  }
   return frames;
 }

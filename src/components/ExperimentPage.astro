@@ -1,5 +1,9 @@
 ---
 import MainGridLayout from '../layouts/MainGridLayout.astro'
+import '../styles/laboratory.css'
+import {prompts} from '../data/lab-guide'
+import AlgorithmLesson from './AlgorithmLesson.astro'
+import SamLesson from './SamLesson.astro'
 import Lab from './Lab.astro'
 import {labs,posts,type Topic} from '../data/labs'
 interface Props{topic:Topic;index:number}
@@ -11,16 +15,11 @@ const title=list[index][lang],slug=posts[topic]
 const back=prefix+'/posts/'+slug+'/#lab'
 ---
 <MainGridLayout title={title} lang={english?'en':'zh-CN'}>
- <article data-pagefind-body>
-  <nav><a href={back}>← {english?'All demos':'返回目录'}</a><span>{topic.toUpperCase()}　{String(index+1).padStart(2,'0')} / {list.length}</span></nav>
-  <h1>{title}</h1>
-  <Lab {slug} {english} demo={index}/>
+ <article class="journal laboratory experiment" data-demo={list[index][0]} data-pagefind-body>
+  <nav><a href={prefix+'/labs/'}>← {english?'Labs':'实验室'}</a><a href={back}>{english?'Notes':'相关笔记'} ↗</a><span>{topic.toUpperCase()}　{String(index+1).padStart(2,'0')} / {list.length}</span></nav>
+  <header class="experiment-head"><h1>{title}</h1><p>{prompts[list[index][0]][+english]}</p></header>
+  {list[index][0]==='sam' ? <SamLesson en={english}><Lab {slug} {english} demo={index}/></SamLesson> :
+   topic==='algorithms' ? <AlgorithmLesson id={list[index][0]} en={english}><Lab {slug} {english} demo={index}/></AlgorithmLesson> : <Lab {slug} {english} demo={index}/>}
   <nav>{[index-1,index+1].map(i=>list[i]?<a href={prefix+'/labs/'+topic+'/'+list[i][0]+'/'}>{i < index?'← ':''}{list[i][lang]}{i > index?' →':''}</a>:<span/>)}</nav>
  </article>
 </MainGridLayout>
-<style>
-article{max-width:740px;margin:0 auto;background:var(--card-bg);border-radius:18px;color:var(--home-ink);padding:clamp(16px,4vw,52px);font-family:var(--book)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:1em;font-size:15px}nav span{font:12px monospace;letter-spacing:.08em}a{color:var(--home-seal)}
-h1{font-size:clamp(28px,4vw,42px);line-height:1.35;margin:36px 0 18px}
-article :global(project-lab header){display:none}
-</style>

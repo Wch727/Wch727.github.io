@@ -1,0 +1,54 @@
+{
+  "input": "6 7 1 6\n1 2 1\n1 3 1\n2 4 1\n2 5 1\n3 4 1\n4 6 1\n5 6 1",
+  "output": "2",
+  "lines": [
+    [
+      "社团招新，最多能录取多少人？",
+      "How many students can join a club?"
+    ],
+    [
+      "每名学生可以填报多个社团，但最多加入其中一个。每个社团有固定的名额，只能录取填报了它的学生。给定所有人的志愿和各社团的名额，求能被录取的最大学生人数。",
+      "Each student may apply to several clubs but join at most one. Each club has a quota and may admit only its applicants. Given the applications and quotas, maximize the number of students admitted."
+    ],
+    [
+      "程序读入的是建好的网络。第一行 n m S T 分别为顶点数、边数、源点和汇点。顶点编号为 1 到 n，S 与 T 不同。接下来 m 行，每行 u v c 表示一条从 u 到 v、容量为非负整数 c 的边。输出一个整数，表示从 S 到 T 的最大净流量。",
+      "The input is the resulting network. The first line gives the vertex count n, edge count m, source S and sink T. Vertices are numbered 1 through n and S ≠ T. Each of the next m lines gives u v c, a directed edge from u to v with nonnegative integer capacity c. Print the maximum net flow from S to T."
+    ],
+    [
+      "样例中，为什么要撤回一次分配？",
+      "Why undo an assignment in this example?"
+    ],
+    [
+      "样例的 1 到 6 依次是 S、学生 A 和 B、社团 C 和 D、汇点 T。两个社团各有一个名额。A 报了 C 和 D，B 只报了 C。若先让 A 进 C，B 就无处可去。让 A 改去 D，B 就能进 C。两名学生都被录取，人数已达到上限，所以答案是 2。",
+      "Vertices 1–6 are S, students A and B, clubs C and D, and T. Each club has one place. A applied to C and D, B only to C. Assigning A to C blocks B. Moving A to D frees C for B. Both students now have places, so the optimum is 2."
+    ],
+    [
+      "每条边都配一条反向边。沿 A → C 送出 1 后，正向剩余容量变为 0，反向 C → A 的剩余容量变为 1。它记录了可以撤回的量。代码把两条边相邻存放，编号 i 的反向边就是 i ^ 1。 只沿有剩余容量的边做 BFS，得到离 S 的最短距离。DFS 每次只走向下一层，直到所有这样的路都被堵住，再重新分层。cur[u] 记住已经排除的出边，下一次从这里接着试。",
+      "Pair each edge with a reverse edge. Sending one unit from A to C leaves zero forward capacity and one unit on C → A. Consecutive edge IDs let i ^ 1 find the reverse edge. BFS assigns distances from S using positive residual capacities. DFS follows edges to the next layer until every shortest path is blocked. Rebuild the layers. The current arc cur[u] skips exhausted choices."
+    ],
+    [
+      "S → B → C → A → D → T",
+      "S → B → C → A → D → T"
+    ],
+    [
+      "保留 A → C 的容量 1，先看第一条路。下一轮沿上面的路径走，C → A 撤销旧分配。再把容量改成 0，比较两次用了几轮分层。",
+      "Keep A → C at one. After the first assignment, trace the path above and watch C → A cancel it. Disable A → C and compare the number of phases."
+    ],
+    [
+      "为什么没有增广路就能停？",
+      "Why stop when no path remains?"
+    ],
+    [
+      "最后一次 BFS 能到达的点组成集合 R。所有从 R 指向外面的原边都已满，反过来的原边都没有流量，否则还能走出 R。当前流量正好等于这个割的容量，任何分配都无法超过它。",
+      "Let R be the vertices reached by the final BFS. All original edges leaving R are saturated and those entering R carry zero flow, or a residual edge would leave R. The flow equals this cut’s capacity, an upper bound on any solution."
+    ],
+    [
+      "把分配方案写成一张有向图。源点 S 向每名学生连一条容量为 1 的边，每名学生向自己填报的社团各连一条容量为 1 的边。每个社团再向汇点 T 连边，容量等于它的名额。每条边上的流量必须是介于 0 和容量之间的整数。除 S、T 外，每个点的流入量等于流出量。这样，每送到 T 一个单位的流量，就恰好录取了一名学生。",
+      "Build a directed network. Add unit-capacity edges from S to each student and from each student to each club they applied to. Connect each club to T with capacity equal to its quota. Each edge carries an integer flow between zero and its capacity. Inflow equals outflow at every vertex except S and T. Each unit reaching T represents one admission."
+    ],
+    [
+      "每轮堵住所有最短路，下一轮到 T 的距离严格增加。一般图时间 O(V²E)，空间 O(V+E)。每次分层后记得重置当前弧。",
+      "Blocking all shortest paths increases the distance to T each phase. General bound O(V²E) time and O(V+E) space. Reset current arcs after each BFS."
+    ]
+  ]
+}

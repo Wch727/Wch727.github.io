@@ -20,7 +20,7 @@ const films=favorites.filter(w=>media[w.slug].spotify).map(w=>({
    <a class="title" href={films[0].href}>{films[0].title} ↗</a>
    <p class="quote" lang="ja"></p>
    <button class="listen" data-track={films[0].slug}>
-    <i aria-hidden="true"></i><span><small>{english?'On my headphones':'耳机里正在播放'}</small><b>{films[0].song}</b></span>
+    <i aria-hidden="true"></i><span><small>{english?'Soundtrack':'电影原声'}</small><b>{films[0].song}</b></span>
     <span class="play">▶</span>
    </button>
   </div>

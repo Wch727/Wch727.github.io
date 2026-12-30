@@ -1,0 +1,78 @@
+---
+import {Code} from 'astro:components'
+import {readFileSync} from 'node:fs'
+const source=readFileSync('public/examples/sam.cpp','utf8')
+const {en}=Astro.props
+const t=(zh:string,english:string)=>en?english:zh
+---
+<section class="lesson">
+ <nav><a href="#problem">{t('题目','Problem')}</a><a href="#idea">{t('思路','Idea')}</a><a href="#build-sam">{t('构造','Construction')}</a><a href="#lab">{t('交互推演','Explore')}</a><a href="#implementation">{t('完整代码','Code')}</a></nav>
+ <h2 id="problem">{t('打到第三个字母，答案是多少？','What changes at the third letter?')}</h2>
+ <p>{t('给你一个长度不超过 100 000 的小写英文字母串。从左往右读，每读入一个字符，输出当前串有多少个本质不同的非空子串。子串必须连续，同样的内容只算一次。','Read a string of up to 100,000 lowercase letters from left to right. After each letter, print the number of distinct nonempty substrings of the prefix so far. Substrings must be contiguous.')}</p>
+ <table><thead><tr><th>{t('当前串','Prefix')}</th><th>{t('第一次出现','New substrings')}</th><th>{t('输出','Output')}</th></tr></thead>
+ <tbody><tr><td>a</td><td>a</td><td>1</td></tr><tr><td>ab</td><td>b　ab</td><td>3</td></tr><tr><td>abb</td><td><s>b</s>　bb　abb</td><td>5</td></tr></tbody></table>
+ <p>{t('第三步为什么划掉了 b？原来的 ab 里就有它了。于是有个很直接的写法。每次把以新字符结尾的所有子串扔进一个集合，输出集合大小。','The last b is crossed out because it already occurred in ab. That suggests a simple solution. Insert every substring ending at the new letter into a set and print the size of the set.')}</p>
+ <p>{t('读到第 i 位就要往集合里放 i 次。哪怕每次只花常数时间，十万个字符也要做五十多亿次插入尝试。能不能一次就算出这一轮多了几个？','At position i we try i insertions. Even at constant cost each, that is over five billion attempts for the largest input. Could we count all the new ones at once?')}</p>
+ <h2 id="idea">{t('只找最长的旧后缀','Find the longest suffix we have seen')}</h2>
+ <p>{t('追加一个字符后，新出现的子串一定在最后一位结束。假如长度为 k 的后缀以前出现过，取那次出现的最后几个字符，就知道所有更短的后缀也都出现过。','Every new substring ends at the last position. If a suffix of length k occurred earlier, the end of that earlier occurrence also contains every shorter suffix.')}</p>
+ <p>{t('所以后缀按长度从短到长排好，只会有一道分界线。记最长旧后缀的长度为 L，没有就记 0。','Sort the suffixes by length. There is just one boundary. Let L be the longest previously seen suffix length, or zero if none exists.')}</p>
+ <div class="boundary"><span>b</span><strong>bb</strong><strong>abb</strong></div>
+ <p class="formula">{t('本轮新增','New substrings')} = i − L</p>
+ <p>{t('对 abb 来说，L = 1。现在只剩一个问题，怎样在读下一个字母时迅速找到 L？如果给每个子串都建一个节点，光是节点数就可能达到平方级。先看看哪些节点可以共用。','For abb, L = 1. How can we find L quickly on the next extension? One node per substring could require quadratic space. Let’s see which nodes can be merged.')}</p>
+ <h3>{t('从结束位置看，哪些串可以合并？','Which strings can share a state?')}</h3>
+ <p>{t('把子串 x 所有出现的结束位置记作 endpos(x)，下标从 1 开始。假如两个串的结束位置完全相同，往右再读一个字符 c 时，只要看看这些位置后面哪些跟着 c，把对应位置加一，就得到新的结束位置集合。这个过程对两个串完全一样。','Let endpos(x) be the set of 1-based positions where x ends. To append c, keep the positions followed by c and add one to each. Equal sets stay equal under the same extension.')}</p>
+ <p>{t('后缀自动机把 endpos 相同的子串放进同一个状态。从根出发，沿字符边读一个串，就能找到它的状态。读不下去，说明这个串没有出现过。','A suffix automaton groups substrings with equal endpos into a state. Start at the root and follow character transitions to find a substring’s state. A missing transition means the substring is absent.')}</p>
+ <p>{t('同一个状态里的串一定是最长那个串的后缀，因为它们能在同一处结束。中间的长度也不会断开。取一个中间长度的后缀，它的结束位置集合包含最长串的集合，又被最短串的集合包含，两端相等，中间自然也相等。','Strings sharing an end position are suffixes of the longest one. Their lengths cannot have gaps. The end positions of an intermediate suffix contain those of the longest and are contained in those of the shortest. The two outer sets are equal.')}</p>
+ <p>{t('用 len[v] 记状态 v 的最长长度。再从最长串开始不断删去开头的字符，第一次走出这个状态时，所到的状态就叫 link[v]。因此沿 link 走一次，能一口气跳过一整段长度。','Store the maximum length as len[v]. Remove leading characters from the longest string until its state changes. That first different state is link[v]. One link skips a whole interval of lengths.')}</p>
+ <h2 id="build-sam">{t('现在追加一个字符 c','Appending a letter c')}</h2>
+ <p>{t('为新前缀建状态 cur。旧前缀的状态叫 last，从 p = last 开始沿 link 往回跳。只要 p 还没有字符 c 的转移，就把这条边接到 cur。这些串第一次出现，结束位置都只有当前的 i。','Create cur for the new prefix. Starting at last, the old prefix state, follow suffix links. Whenever p lacks a c transition, point it to cur. These new strings all end only at i.')}</p>
+ <ol>
+ <li>{t('连根也没有这条边。没有旧后缀，令 link[cur] 指向根，L = 0。','Even the root lacks the edge. Link cur to the root and set L = 0.')}</li>
+ <li>{t('第一次遇到已有边 p → q。此前更长的后缀都试过了，所以 L = len[p] + 1。若它恰好等于 len[q]，直接让 link[cur] 指向 q。','At the first existing edge p → q, all longer candidates have failed. Thus L = len[p] + 1. If this equals len[q], link cur directly to q.')}</li>
+ <li>{t('如果 L 小于 len[q]，麻烦就来了。q 里的短串多了一次出现，长串却没有。得把 q 拆开。','If L is smaller than len[q], only the shorter members of q have gained an occurrence. Split q.')}</li>
+ </ol>
+ <p>{t('下面停在 abb。先点前缀条里的第一个 b，再逐步向右走，注意根节点的 b 边什么时候换了终点。','The demo starts at abb. Select the first b on the prefix strip, then step forward and watch the b edge from the root change destination.')}</p>
+</section>
+<slot/>
+<section class="lesson">
+ <h2>{t('从 ab 到 abb','From ab to abb')}</h2>
+ <p>{t('先点输入串下方的第二个字母，停在 ab。此时 b 和 ab 都只在第 2 位结束。无论接下来再拼什么字符，它们都能一起往后走，所以转移图里两条路径都指向状态 3。','Select the second letter in the prefix strip. In ab, both b and ab end only at position 2. Any continuation that works for one works for the other, so both paths lead to state 3.')}</p>
+ <p>{t('再读一个 b。新串 abb 里有两个 b，却只有一个 ab。如果它们还共用一个状态，问到出现次数时，该回答 1 还是 2？','Append another b. Now abb contains two copies of b but only one ab. If the two still shared a state, which count could we report?')}</p>
+ <table><thead><tr><th>{t('子串','Substring')}</th><th>endpos · ab</th><th>endpos · abb</th><th>{t('分裂后','After split')}</th></tr></thead>
+ <tbody><tr><td>b</td><td>{'{2}'}</td><td>{'{2, 3}'}</td><td>5 · clone</td></tr><tr><td>ab</td><td>{'{2}'}</td><td>{'{2}'}</td><td>3</td></tr><tr><td>bb, abb</td><td>∅</td><td>{'{3}'}</td><td>4</td></tr></tbody></table>
+ <h3>{t('为什么复制出边？','Why copy the transitions?')}</h3>
+ <p>{t('试着点「跳到克隆」。从根沿 b 一步到达 3，可是 3 代表的最长串 ab 长度为 2。现在单独给 b 一个状态 5，把最长长度改为 1。先前能跟在 ab 后面的字符，也能跟在它的后缀 b 后面，所以 5 要继承 3 的出边。在这里，复制过来的 b 边恰好让 bb 走到 4。','Choose Find clone. The root reaches 3 with a single b, yet the longest string in 3 has length 2. Give b its own state 5 of length 1. Anything that can follow ab can follow its suffix b, so 5 inherits the outgoing edges of 3. The copied b transition takes bb to state 4.')}</p>
+ <p>{t('继续点两次右箭头。根的 b 边改指 5，随后 3 和 4 的后缀链接也指向 5。在后缀链接树里，从 3 和 4 沿虚线各走一步，刚好把第 2 位和第 3 位的结束位置汇到一起。','Advance two steps. The b transition from the root now points to 5, then the suffix links of 3 and 4 point to 5. Those links bring together end positions 2 and 3. Switch to the suffix-link view to see the merge.')}</p>
+ <h3>{t('多了两个状态，那多了几个子串？','Two new states. How many new substrings?')}</h3>
+ <p>{t('每个非根状态 v 管着一段连续长度，从 len[link[v]] + 1 到 len[v]。原来 3 管两个子串，分裂后 3 和 5 各管一个，总数没变。真正新增的是 4 管的 bb、abb。加上之前的 a、b、ab，一共五个。','Each non-root state v covers lengths from len[link[v]] + 1 through len[v]. State 3 contributed two strings before the split. States 3 and 5 now contribute one each. Only bb and abb are new, bringing the total to five.')}</p>
+ <details><summary>{t('换成 banana，ana 和 na 会到同一个状态吗？','Try banana. Do ana and na reach the same state?')}</summary>
+ <p>{t('分别在查找框里输入 ana 和 na。两者结束位置都是 {4, 6}，会走到同一个状态。再试试 a，它还在第 2 位出现过。','Search for ana and na. Both end at {4, 6}, so they reach the same state. Now try a, which also ends at position 2.')}</p></details>
+ <small>{t('位置从 1 开始。输入限 1 到 18 个小写英文字母，便于逐步查看。右侧是与模板对应的核心伪代码。','Positions start at 1. Use 1–18 lowercase letters for readability. The code panel shows pseudocode for the template.')}</small>
+ <h2 id="implementation">{t('把每步的增量加起来','Adding up the increments')}</h2>
+ <p>{t('拆分时，原状态的长度区间被切成两段，旧子串一个也没增加。新状态 cur 的最长长度正好是 i，后缀链接指向的状态最长长度正好是 L。所以每次 extend 只需要返回下面这个差值。','A split partitions the old interval without adding strings. The longest length in cur is i and the maximum length of its suffix link is L. Return their difference after each extension.')}</p>
+ <p class="formula">len[cur] − len[link[cur]]</p>
+ <p>{t('沿用模板里根为 1、空指针为 0 的约定。这里只求不同子串数，省去了统计出现次数的 siz 和拓扑排序。每轮至多建两个状态，预留 2n + 5 个位置。答案要用 long long。','The root is 1 and the null pointer is 0. Counting distinct strings needs neither occurrence counts nor a topological sort. Reserve space for up to two new states per letter. Use a 64-bit total.')}</p>
+ <a class="download" href="/examples/sam.cpp" download data-no-swup>{t('下载完整代码','Download source')} · C++17 ↓</a>
+ <Code code={source.trim()} lang="cpp" theme="github-dark"/>
+ <p>{t('输入 abb，依次输出 1、3、5，各占一行。固定字母表下，标准后缀自动机的在线构造总时间和空间都是 O(n)。这里的线性时间指整个串，单次追加可能沿链接跳很多次。例如在一长串 a 后面第一次加 b。','For abb the program prints 1, 3 and 5 on separate lines. With a fixed alphabet the standard online construction takes O(n) total time and space. A single extension can still be expensive. Try appending the first b after a long run of a’s.')}</p>
+</section>
+<style>
+.lesson nav{display:flex;gap:12px 24px;flex-wrap:wrap;border-block:1px solid var(--home-rule);padding:14px 0;margin-bottom:38px}
+.lesson nav,.download{font:15px var(--caption);color:var(--home-seal)}
+.lesson a:hover{text-decoration:underline}
+.lesson h2{margin-top:42px;scroll-margin-top:96px}
+.lesson ol{list-style:decimal;padding-left:1.5em}
+.lesson li{margin:12px 0}
+.boundary{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font:22px var(--lab-mono)}
+.boundary>*{padding:14px;background:var(--lab-sheet);color:var(--home-muted)}
+.boundary strong{color:var(--home-seal);background:var(--lab-surface)}
+.boundary span{border-right:2px dashed var(--home-seal)}
+.formula{text-align:center;font:italic 25px var(--book);color:var(--home-seal)}
+.lesson :global(pre){padding:22px;overflow:auto;font:15px/1.7 var(--lab-mono);border-radius:12px;margin:14px 0}
+
+.lesson{max-width:750px;margin:32px auto 48px;font:18px/1.92 var(--book)}
+h2{font:500 36px/1.35 var(--book)}h3{font:500 26px/1.45 var(--book);margin-top:36px}
+p{margin:18px 0}table{width:100%;text-align:left;font:15px/2 var(--lab-mono)}
+td,th{padding:7px;border-bottom:1px solid var(--home-rule)}summary{cursor:pointer;color:var(--home-seal)}
+details{margin:25px 0}small{font:14px/1.6 var(--caption);color:var(--home-muted)}
+</style>

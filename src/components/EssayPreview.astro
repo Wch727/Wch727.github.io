@@ -20,7 +20,7 @@ const date = new Intl.DateTimeFormat(locale, {
 }).format(published).replace(/^(\d+)年(\d+)月$/, '$1.$2');
 const href = (english ? '/en' : '') + getPostUrlBySlug(post.slug);
 ---
-<a class:list={['essay-preview', { compact }]} href={href}>
+<a class:list={['essay-preview', { compact, 'essay-plain': !illustrated }]} href={href}>
   {illustrated && <img src="/assets/essay-cherry-rain.webp" alt="" width="1920" height="662" decoding="async" />}
   <div class="essay-preview-text">
     <time datetime={published.toISOString()}>{illustrated&&!compact&&!english?'二〇二五年五月':date}</time>
@@ -31,6 +31,13 @@ const href = (english ? '/en' : '') + getPostUrlBySlug(post.slug);
 </a>
 
 <style>
+  .essay-preview.essay-plain {background:transparent;color:var(--home-ink);border:0;border-radius:0}
+  .essay-plain .essay-preview-text{padding:10px 0 24px}
+  .essay-plain h2,.essay-plain h3{text-wrap:balance;line-height:1.45}
+  .essay-plain p{font-family:var(--book);color:var(--home-muted)}
+  .essay-plain:hover :is(h2,h3){color:var(--home-seal)}
+  .essay-plain :is(time,.essay-preview-read){color:var(--home-seal)}
+
   .essay-preview {
     display: block;
     overflow: hidden;

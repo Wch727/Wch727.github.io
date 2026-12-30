@@ -30,11 +30,17 @@ const accents:Record<string,string>={milet:'#1d344a',aimer:'#292841','stefanie-s
   </header>
   <section id="songs">
    <h2>{songs?(english?'Favorite tracks':'喜欢的歌'):(english?'Selected tracks':'作品选听')}</h2>
+   <album-picker>
+    <button aria-pressed="true">{english?'All tracks':'全部歌曲'}</button>
+    {tracks.filter((v,i)=>tracks.findIndex(k=>k.album===v.album)===i).map(v=>
+     <button data-album={v.album} aria-pressed="false" title={v.album}><img src={v.cover} alt="" width="42" height="42" loading="lazy"/>{v.album}</button>
+    )}
+   </album-picker>
    <track-list>
     {tracks.map((track,i)=>{
       const song=songs?.[i]
       const title=song?.title??artist.works[i]
-      return <details name="recording">
+      return <details name="recording" data-album={track.album}>
        <summary>
         <img src={track.cover} alt="" width="52" height="52" loading="lazy"/>
         <span><strong lang={song?.language}>{title}</strong><small>{track.album}</small></span>
@@ -61,7 +67,27 @@ const accents:Record<string,string>={milet:'#1d344a',aimer:'#292841','stefanie-s
   <figcaption>{scene.title}<small>{english?'Illustration':'意境插画'}</small></figcaption></figure>)}
  </section>}
 </article>
+<script>
+if(!customElements.get('album-picker'))customElements.define('album-picker',class extends HTMLElement{
+ connectedCallback(){
+  const buttons=this.querySelectorAll('button')
+  buttons.forEach(b=>b.onclick=()=>{
+   buttons.forEach(k=>k.setAttribute('aria-pressed',String(k===b)))
+   this.nextElementSibling?.querySelectorAll('details').forEach(row=>{
+    row.hidden=!!b.dataset.album&&b.dataset.album!==row.dataset.album
+    if(row.hidden)row.open=false
+   })
+  })
+ }
+})
+</script>
 <style>
+album-picker{display:flex;gap:18px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:thin}
+album-picker button{flex:none;max-width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:6px 0;border-bottom:2px solid transparent;font-size:13px;text-align:left}
+album-picker button[aria-pressed=true]{border-color:currentColor}
+album-picker img{margin-bottom:6px;width:60px;height:60px;object-fit:cover}
+track-list details[hidden]{display:none}
+
 :global(body:has(.record) #banner-wrapper),:global(#main-grid:has(.record) #sidebar){display:none}
 :global(#main-grid:has(.record) main){grid-column:1/-1}
 :global(.enable-banner #main-panel:has(.record)){padding-top:0}

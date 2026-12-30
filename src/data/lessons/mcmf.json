@@ -1,0 +1,58 @@
+{
+  "input": "4 4 1 4\n1 2 2 1\n2 4 2 3\n1 3 1 2\n3 4 1 1",
+  "output": "3 11",
+  "lines": [
+    [
+      "运得一样多，怎样省下运费？",
+      "Same throughput, lower cost"
+    ],
+    [
+      "给定有向运输网络，顶点编号为 1 到 n。每条边有运量上限和每件运费。运量取非负整数，中转点的流入量等于流出量。先最大化从 S 到 T 的净运量，再在所有最大运量方案中，最小化各边运量与单位费用乘积之和。",
+      "Each directed edge has an integer capacity and a unit cost. Ship nonnegative integer amounts, conserving flow at intermediate vertices. Maximize net flow from S to T, then minimize the sum of flow times cost over all edges."
+    ],
+    [
+      "最大流只关心还能不能送。即使总流量相同，若两条路共用一个瓶颈，先走贵的路就可能花冤枉钱。",
+      "Max flow ignores prices. Two paths sharing a bottleneck can ship the same amount at very different costs."
+    ],
+    [
+      "在残量图上找最便宜的路",
+      "Take the cheapest residual path"
+    ],
+    [
+      "正向边每送一件花 c，反向边每撤回一件就退 c。因此反向费用是 −c。每次找费用最小的增广路，沿路推送瓶颈容量，再更新正反向残量。",
+      "Shipping costs c and undoing a shipment refunds c, so reverse edges cost −c. Pick the cheapest augmenting path, send its bottleneck capacity and update both residual directions."
+    ],
+    [
+      "直接跑 Dijkstra 会遇到负边。先求源点最短距离作势能 h。把边费改成下面的约化费用。路径上的势能项相消，只剩起终点的常数差，最短路顺序不变。",
+      "Negative reverse costs rule out plain Dijkstra. Initialize potentials h with source distances. Reweight as below. The potential terms telescope to a constant for fixed endpoints, preserving path order."
+    ],
+    [
+      "c′(u,v) = c(u,v) + h[u] − h[v]",
+      "c′(u,v) = c(u,v) + h[u] − h[v]"
+    ],
+    [
+      "前进一步，比较两次的 f 和 ans_cost。第一条路能送 1 件，第二条能送 2 件。程序计费要用原费用。",
+      "Compare f and ans_cost across both steps. The first path carries one unit, the second two. Charge original costs."
+    ],
+    [
+      "为什么下一轮还能用 Dijkstra？",
+      "Why does Dijkstra remain valid?"
+    ],
+    [
+      "每轮更新可达点 h[v] += dis[v]。最短路三角不等式保证新约化费用非负，路径上的边恰好为零，所以新出现的反向边也是零。残量图没有负费环时，同样流量下无法再通过绕环降低费用。",
+      "For reachable vertices set h[v] += dis[v]. The distance inequality makes reduced costs nonnegative. Shortest-path edges become zero, as do their new reverses. With no negative residual cycle a fixed flow cannot be made cheaper by circulation."
+    ],
+    [
+      "第一行 n m S T，接着 m 行 u v capacity cost。本题初始容量和费用均为非负整数，S 与 T 不同。输出最大流量和最小费用。",
+      "Read n m S T and m edges u v capacity cost. Assume nonnegative integer capacities and initial costs, and distinct terminals. Print maximum flow and minimum cost."
+    ],
+    [
+      "样例 1×3 + 2×4 = 11。初始 SPFA 最坏 O(VE)，之后每次堆优化最短路 O((V+E) log(V+E))，空间 O(V+E)。增广次数还取决于容量。",
+      "The example costs 1×3 + 2×4 = 11. Initial SPFA takes O(VE) worst case. Each heap search takes O((V+E) log(V+E)) with O(V+E) space. The number of augmentations depends on capacities."
+    ]
+  ],
+  "example": [
+    "经 2 最多运两件，每件花 4。经 3 最多运一件，花 3。要运满三件，两条路都得用满，总费用为 11。",
+    "Two units via 2 cost 4 each and one via 3 costs 3. Maximum flow requires both routes at capacity, costing 11."
+  ]
+}

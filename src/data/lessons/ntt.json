@@ -1,0 +1,58 @@
+{
+  "input": "4 3\n1 2 3 4\n2 1 1",
+  "output": "2 5 9 13 7 4",
+  "lines": [
+    [
+      "两组得分相加，有多少种组合？",
+      "How many ways to make each sum?"
+    ],
+    [
+      "两轮得分分别从 0 到 n−1、0 到 m−1。A[i]、B[j] 是各得分对应的方案数。两轮各选一种方案，求每个总分 k 对应的有序方案对数，即所有 i+j=k 的 A[i]B[j] 之和，结果对 998244353 取模。",
+      "Given counts A[i] and B[j] for scores starting at zero, count ordered pairs of choices for each total k from 0 to n+m−2. Sum A[i]B[j] over i+j=k modulo 998244353."
+    ],
+    [
+      "总分为 2，可以由 0+2、1+1、2+0 凑出。样例中共有 1×1 + 2×1 + 3×2 = 9 种。枚举每对下标需要 nm 次乘法。把数组写成多项式，这正好是乘积里 x² 的系数。",
+      "Score two comes from 0+2, 1+1 or 2+0. The example gives 1×1 + 2×1 + 3×2 = 9. Enumerating pairs costs nm products. This is exactly the coefficient of x² in a polynomial product."
+    ],
+    [
+      "换一组坐标做乘法",
+      "Multiply in a different representation"
+    ],
+    [
+      "取不小于 n+m−1 的最小二次幂 L，把两个数组补零到 L。次数小于 L 的多项式由 L 个不同点的值唯一确定。知道 A 和 B 在同一组点上的值，逐点相乘就得到乘积在这些点上的值。",
+      "Pad to the smallest power of two L at least n+m−1. A polynomial of degree below L is determined by its values at L distinct points. Multiply the two sets of evaluations pointwise."
+    ],
+    [
+      "取 ω = 3^((998244353−1)/L)，在模意义下依次代入 ω 的各次幂。把偶次项和奇次项拆成 E、O。x 和 −x 的平方相等，因此只需算一次 E(x²)、O(x²) 就能拼回两项。",
+      "Use powers of ω = 3^((998244353−1)/L) modulo the prime. Split even and odd coefficients into E and O. Since x and −x share a square, the two evaluations reuse E(x²) and O(x²)."
+    ],
+    [
+      "A(±x) = E(x²) ± x · O(x²)",
+      "A(±x) = E(x²) ± x · O(x²)"
+    ],
+    [
+      "演示只展开第一个数组的正变换。观察 len 从 2 到 4 再到 8。图中 v 已经乘过旋转因子，右侧两格正是 u+v 和 u−v 取模后的值。",
+      "The trace shows the first forward transform only. Follow len from 2 to 4 to 8. The twiddle factor is already included in v. The outputs are u+v and u−v modulo the prime."
+    ],
+    [
+      "怎样取回每个总分的答案？",
+      "How do we recover coefficients?"
+    ],
+    [
+      "把逐点乘积再变换一次，这次用 ω 的逆元，最后每项乘 L 的模逆元。因为对非零且绝对值小于 L 的指数差 d，ω^(jd) 从 j=0 到 L−1 的和为 0；指数相同时和为 L。只剩目标项。",
+      "Transform the products with the inverse root and scale by the modular inverse of L. For a nonzero exponent difference d of magnitude below L, the geometric sum of ω^(jd) over j from 0 to L−1 vanishes. Equal exponents give L."
+    ],
+    [
+      "读入 n m，再按低次到高次读两行系数。输出 n+m−1 个系数。两数组非空，本实现要求 L ≤ 2¹⁹。",
+      "Read n m and two nonempty coefficient lists from lowest degree upwards. Print n+m−1 coefficients. This implementation requires L ≤ 2¹⁹."
+    ],
+    [
+      "每层 L/2 个蝶形，共 log₂ L 层。时间 O(L log L)，工作空间 O(L)。补零不足会让高次项绕回低次项。",
+      "There are L/2 butterflies at each of log₂ L levels. Time O(L log L), working space O(L). Insufficient padding wraps high degrees into low ones."
+    ]
+  ],
+  "example": [
+    "总分 2 可以拆成 0+2、1+1、2+0，共 1×1 + 2×1 + 3×2 = 9 种。",
+    "For total 2 the three splits contribute 1×1 + 2×1 + 3×2 = 9."
+  ]
+}

@@ -1,0 +1,79 @@
+---
+const {en=false}=Astro.props
+---
+<density-surface>
+ <div class="intro">
+  <h1>{en?'Labs':'实验室'} <em lang={en?'zh-CN':'en'}>{en?'实验室':'Labs'}</em></h1>
+  <label>
+   <span>{en?'Gaussian mixture':'高斯混合'} <output>λ = 0.38</output></span>
+   <input type="range" min="0" max="100" value="38" aria-label={en?'Weight of the left distribution':'左侧分布的权重'}/>
+  </label>
+ </div>
+ <canvas width="1560" height="620" role="img" aria-label={en?'Density of a mixture of two bivariate Gaussians':'两个二维高斯分布混合后的概率密度曲面'}></canvas>
+</density-surface>
+<script>
+ class DensitySurface extends HTMLElement {
+  connectedCallback(){
+   const canvas=this.querySelector('canvas')!,weight=this.querySelector('input')!,output=this.querySelector('output')!
+   const pen=canvas.getContext('2d')!
+   pen.setTransform(2,0,0,2,0,0)
+   // Oblique projection. Paint strips from back to front for hidden-line removal.
+   const draw=()=>{
+    const a=Number(weight.value)/100
+    output.value='λ = '+a.toFixed(2)
+    weight.style.setProperty('--mix',weight.value+'%')
+    pen.clearRect(0,0,780,310)
+    const dx=93,dz=48
+    const X=(i:number,j:number)=>390+(i/dx-.5)*614+(j/dz-.5)*145
+    const Y=(i:number,j:number)=>219-(i/dx-.5)*43+(j/dz-.5)*122
+    const height=(i:number,j:number)=>{
+     const x=(i/dx-.5)*8,y=(j/dz-.5)*6
+     return 278*(a*Math.exp(-((x+1.54)**2+(y-.32)**2)/1.52)+(1-a)*Math.exp(-((x-1.27)**2+(y+.25)**2)/1.52))
+    }
+    const scale=Math.min(1,181/(278*Math.max(a,1-a)))
+    for(let j=0;j<=dz;j++){
+     const path=new Path2D()
+     for(let i=0;i<=dx;i++){
+      const x=X(i,j),h=height(i,j)*scale,y=Y(i,j)-h
+      path.lineTo(x,y)
+     }
+     const bg=new Path2D(path)
+     bg.lineTo(X(dx,j),Y(dx,j)+.7);bg.lineTo(X(0,j),Y(0,j)+.7)
+     const fill=pen.createLinearGradient(0,30,0,245)
+     fill.addColorStop(0,'#798efa');fill.addColorStop(.53,'#bed4ff');fill.addColorStop(1,'#edf5ff')
+     pen.fillStyle=fill;pen.fill(bg)
+     const c=pen.createLinearGradient(0,0,780,0)
+     c.addColorStop(0,'#508eca55');c.addColorStop(.32,'#107cba');c.addColorStop(.62,'#324be2');c.addColorStop(.84,'#6666e4');c.addColorStop(1,'#92aeeb77')
+     pen.strokeStyle=c;pen.lineWidth=.86;pen.stroke(path)
+     if(j<dz){
+      pen.beginPath()
+      for(let i=0;i<=dx;i++){
+       pen.moveTo(X(i,j),Y(i,j)-height(i,j)*scale)
+       pen.lineTo(X(i,j+1),Y(i,j+1)-height(i,j+1)*scale)
+      }
+      pen.lineWidth=.56;pen.stroke()
+     }
+    }
+   }
+   weight.oninput=draw
+   draw()
+  }
+ }
+ if(!customElements.get('density-surface'))customElements.define('density-surface',DensitySurface)
+</script>
+<style>
+density-surface{display:grid;position:relative;isolation:isolate;grid-template-columns:31% 69%;align-items:center;margin:18px 0 23px}
+.intro{padding-left:6px}
+.intro h1{display:flex;align-items:baseline;gap:18px;font:500 clamp(52px,5.4vw,74px)/1.25 var(--book);letter-spacing:.015em}
+.intro em{font:italic 37px/1 var(--book);color:var(--home-seal);letter-spacing:-.025em}
+.intro em[lang=zh-CN]{font-size:27px;font-style:normal}
+canvas{width:105%;height:auto;max-width:105%;margin-left:-2%;mask-image:linear-gradient(100deg,transparent 3%,black 21%,black 74%,transparent 98%);pointer-events:none}
+label{display:block;margin-top:32px;width:min(230px,94%);font:15px var(--caption);color:var(--home-muted)}
+label span{display:flex;align-items:center;justify-content:space-between}
+output{font:italic 18px var(--book);font-variant-numeric:tabular-nums;color:var(--home-seal)}
+input{appearance:none;width:100%;height:22px;margin-top:8px;cursor:ew-resize;background:linear-gradient(90deg,var(--home-seal) var(--mix,38%),var(--home-rule) 0) center/100% 3px no-repeat}
+input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--home-seal);border:3px solid var(--lab-sheet);box-shadow:0 0 0 1px var(--home-seal)}
+input::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--home-seal);border:3px solid var(--lab-sheet)}
+@media(max-width:850px){.intro h1{font-size:43px;gap:10px}.intro em{font-size:28px}}
+@media(max-width:660px){density-surface{display:flex;flex-direction:column;align-items:stretch;margin:26px 0 10px}.intro{padding:0;display:flex;align-items:center;justify-content:space-between}.intro h1{font-size:34px}.intro em{display:none}label{margin:0;width:48%;font-size:13px}output{font-size:15px}canvas{max-width:100%;margin:0}}
+</style>

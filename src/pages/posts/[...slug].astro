@@ -13,6 +13,7 @@ import { Icon } from "astro-icon/components";
 import { licenseConfig } from "src/config";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
+import PlainMusing from "../../components/PlainMusing.astro";
 import EssayScenes from "../../components/EssayScenes.astro";
 import { profileConfig, siteConfig } from "../../config";
 import { formatDateToYYYYMMDD } from "../../utils/date-utils";
@@ -50,12 +51,15 @@ const jsonLd = {
 ---
 <MainGridLayout banner={entry.data.image} title={entry.data.title} description={entry.data.description} lang={entry.data.lang} setOGTypeArticle={true} headings={headings}>
     <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
-    {entry.data.category !== "随笔" && <NoteContents headings={headings} category={entry.data.category} />}
+    {entry.data.category === "随笔" && entry.slug !== 'rain-and-cherry-blossoms' ?
+      <PlainMusing title={entry.data.title} published={entry.data.published}><Content/></PlainMusing> : <>
+    {entry.data.category !== "随笔"  && <NoteContents headings={headings} category={entry.data.category} />}
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
         <div id="post-container" class:list={["card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
             {"essay-reading": entry.data.category === "随笔"}
         ]}>
-            <!-- word count and reading time -->
+            {entry.slug === "connect6" && <Lab slug={entry.slug}  />}
+      <!-- word count and reading time -->
             <div class="flex flex-row text-black/30 dark:text-white/30 gap-5 mb-3 transition onload-animation">
                 <div class="flex flex-row items-center">
                     <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
@@ -107,7 +111,7 @@ const jsonLd = {
             }
 
 
-            <Lab slug={entry.slug}  />
+            {entry.slug !== "connect6" && <Lab slug={entry.slug}  />}
       {entry.slug === 'rain-and-cherry-blossoms' ? <EssayScenes text={entry.body} /> : <Markdown class="mb-6 markdown-content onload-animation">
                 <Content />
             </Markdown>}
@@ -139,4 +143,5 @@ const jsonLd = {
         </a>
     </div>
 
+    </>}
 </MainGridLayout>

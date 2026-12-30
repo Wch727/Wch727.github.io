@@ -1,0 +1,22 @@
+// The same question introduces each experiment on the shelf and at its controls.
+export const prompts: Record<string, [string, string]> = {
+ dinic: ['改一条边的容量，最大流会变吗？','What if one edge loses its capacity?'],
+ beats: ['一次区间取最小值，要走到哪一层？','How deep does a range chmin go?'],
+ sam: ['每加一个字符，会多出多少个不同的子串？','How many new substrings does each letter add?'],
+ lct: ['跟着旋转，看辅助树如何改变形状。','Follow each rotation in the auxiliary tree.'],
+ rollback: ['做三次合并，再把操作逐个撤销。','Trace three merges and unwind the history.'],
+ 'persistent-tree': ['插入一个数，哪些节点需要复制？','Which nodes does an insertion copy?'],
+ cdq: ['跟着递归栈，把五个点分到左右两边。','Follow five points through the recursive split.'],
+ ac: ['读到哪个字符时，两个单词会同时命中？','When do two patterns match at once?'],
+ mcmf: ['每次增广，流量和费用如何变化？','Track flow and cost along each new path.'],
+ ntt: ['沿着蝶形运算，看两项系数如何配对。','Follow a pair of coefficients through a butterfly.'],
+ 'slope-dp': ['每个状态的最优决策来自哪里？','Trace the best predecessor for each state.'],
+ roc: ['如果漏报更贵，阈值该往哪边调？','What if a missed case costs more?'],
+ simpson: ['两组都领先，合在一起却落后了？','Can the winner change when you pool the groups?'],
+ anscombe: ['四组数据，一条几乎相同的回归线。','Four datasets, nearly identical regression lines.'],
+ clt: ['把样本量放大，均值会聚到哪里？','Watch sample means converge as samples grow.'],
+ confidence: ['抽样一百次，有多少区间盖住了真值？','How many of 100 intervals cover the true mean?'],
+ 'multiple-testing': ['一次检验两百个假设，会有多少次误报？','How many false positives in two hundred tests?'],
+ bayes: ['再抛一次硬币，后验分布怎么变？','Update the posterior one toss at a time.'],
+ regression: ['分箱越来越细，预测一定更准吗？','Do finer bins always mean better predictions?'],
+}

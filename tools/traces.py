@@ -15,6 +15,8 @@ for name,key,main,match,fields in cases:
  p=next(Path(sys.argv[1]).glob('*/'+key+'*.cpp'))
  lines=p.read_text(encoding='utf-8-sig').splitlines()
  code=lines.copy()
+ if name=='LCT':
+  fields+=' '+' '.join(f'tr[{x}].ch[{k}]' for x in range(1,6) for k in range(2))
  for i,line in enumerate(lines):
   if any(x in line for x in match.split('|')):
    j=i+int(line.strip().startswith(('int insert','auto cdq','void rotate')))

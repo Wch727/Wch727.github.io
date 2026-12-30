@@ -44,6 +44,9 @@ const friends = [
       <span aria-hidden="true" lang={english ? 'zh-CN' : 'en'}>{english ? zh : en}</span>
     </header>
   )}
+  {section === 'learning' && <nav style="display:flex;flex-wrap:wrap;gap:1.6em;margin-bottom:2em;color:var(--home-seal)">
+    {['courses','labs','papers','contests','archive'].map((name,i)=><a href={prefix+'/'+name+'/'}>{(english?['Courses','Labs','Reading notes','Contests','Archive']:['课程笔记','实验室','论文与实验','算法竞赛','归档'])[i]} ↗</a>)}
+  </nav>}
   {section === 'learning' && notes.map(post => (
     <a class="notebook" href={prefix + getPostUrlBySlug(post.slug)}>
       <NotebookArt slug={post.slug} english={english} />
@@ -77,7 +80,7 @@ const friends = [
     </div>
   )}
   {section === 'friends' && <site-card lang={english?'en':'zh'}>
-    <img src="/assets/muichiro-hero.png" width="88" height="88" alt=""/>
+    <img src="/avatar.webp" width="88" height="88" alt=""/>
     <div><strong>Wangles</strong><br/><a href="https://wch727.github.io/">wch727.github.io</a></div>
     <button>{english?'Copy avatar URL':'复制头像地址'}</button>
     <button>{english?'Copy site info':'复制站点信息'}</button>

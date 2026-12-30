@@ -434,6 +434,9 @@ export function mountExperiment(
     plot.setAttribute("aria-label", "ROC · TP FP FN TN");
     const ctx = plot.getContext("2d")!;
     const metrics = add("strong");
+    const pr=add('canvas')
+    pr.width=960;pr.height=280;pr.setAttribute('aria-label','Precision–Recall')
+    const chart=pr.getContext('2d')!;
     let optimum = 50;
     btn(t("应用最低代价阈值", "Apply minimum-cost cutoff"), () => {
       threshold.value = String(optimum);
@@ -479,6 +482,18 @@ export function mountExperiment(
       const best = points.reduce((a, b) => (b.loss < a.loss ? b : a));
       optimum = best.h;
       const m = count(+threshold.value);
+      const precision=(p:typeof m)=>p.tp+p.fp?p.tp/(p.tp+p.fp):1
+      const ap=points.slice(1).reduce((v,p,i)=>v+(p.y-points[i].y)*precision(p),0)
+      chart.clearRect(0,0,960,280)
+      chart.font='26px Georgia';chart.fillStyle='#244144'
+      chart.fillText("Precision",12,35);chart.fillText("Recall",808,267)
+      chart.fillText("AP  "+ap.toFixed(3),730,35)
+      chart.strokeStyle='#9c998e';chart.lineWidth=2;chart.strokeRect(65,54,800,180)
+      chart.fillRect(65,234-180*positives/scores.length,800,1)
+      chart.beginPath();chart.strokeStyle='#28676b';chart.lineWidth=4
+      for (const p of points)chart.lineTo(65+800*p.y,234-180*precision(p))
+      chart.stroke()
+      if(m.tp+m.fp){chart.fillStyle='#b64429';chart.beginPath();chart.arc(65+800*m.y,234-180*precision(m),9,0,Math.PI*2);chart.fill()}
       const auc = points
         .slice(1)
         .reduce(

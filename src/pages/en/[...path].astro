@@ -3,6 +3,7 @@ import Lab from '../../components/Lab.astro'
 import NoteContents from "../../components/NoteContents.astro";
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
+import PlainMusing from "../../components/PlainMusing.astro";
 import EssayScenes from "../../components/EssayScenes.astro";
 import Journal from "../../components/Journal.astro";
 import HomeOverview from "../../components/HomeOverview.astro";
@@ -58,14 +59,16 @@ const dateLabel = (date: Date, monthOnly: boolean) =>
   headings={rendered?.headings} setOGTypeArticle={page.kind === "post"}>
   {page.kind === "home" && <HomeOverview english />}
 
-  {post && !essay && <NoteContents headings={rendered?.headings ?? []} category={post.data.category} english />}
-  {post && (
-    <article class:list={["card-base english-reading", { "essay-reading": essay }]} data-pagefind-body>
+  {post && post.data.category !== "Musings" && <NoteContents headings={rendered?.headings ?? []} category={post.data.category} english />}
+  {post && (post.data.category === "Musings" && !essay ?
+    <PlainMusing title={post.data.title} published={post.data.published} english>{Content && <Content/>}</PlainMusing> :
+    <article class:list={["card-base english-reading", { "essay-reading": post.data.category === "Musings" }]} data-pagefind-body>
+      {post.slug === "connect6" && <Lab slug={post.slug} english />}
       <header class="english-article-header">
         <p class="english-post-meta">{post.data.category} · <time datetime={formatDateToYYYYMMDD(post.data.published)}>{dateLabel(post.data.published, post.data.datePrecision === "month")}</time></p>
         <h1 data-pagefind-meta="title">{post.data.title}</h1>
       </header>
-      <Lab slug={post.slug} english />
+      {post.slug !== "connect6" && <Lab slug={post.slug} english />}
       {essay ? <EssayScenes text={post.body} english /> : Content && <Markdown class="markdown-content"><Content /></Markdown>}
     </article>
   )}

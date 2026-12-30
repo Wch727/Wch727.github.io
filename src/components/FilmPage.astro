@@ -39,6 +39,7 @@ const story = english ? notes.synopsis : detail.paragraphs;
   <Screening work={work} english={english} />
   <nav>
     <a href={prefix + '/favorites/'}>← {english ? 'Favorites' : '喜欢的作品'}</a>
+    {['your-name','weathering','garden','fireflies','five-centimeters'].includes(work.slug)&&<a href={prefix+'/atlas/?film='+work.slug}>{english?'Film map':'取景地'} ↗</a>}
     {media[work.slug].song ? <a href="#score">{english ? 'Soundtrack' : '电影原声'} ↓</a> : <a href="#review">{english ? "Review" : "观后短评"} ↓</a>}
   </nav>
   <section class="opening">

@@ -1,0 +1,58 @@
+{
+  "input": "6 4\n1 2 3 4 5 6",
+  "output": "7",
+  "lines": [
+    [
+      "怎样分段，才能尽量接近目标？",
+      "Where should a new segment start?"
+    ],
+    [
+      "给定 n 个非负整数和目标值 L。保持原顺序，把整个数组划分为若干连续非空段，每个元素恰好属于一段。段数不限。每段的代价为 (段内元素和 − L)²，求所有段的总代价最小值。",
+      "Partition all n nonnegative integers into contiguous nonempty segments in order. Use any number of segments. Minimize the sum of (segment sum − L)²."
+    ],
+    [
+      "记前缀和为 s，前 i 项的最小代价为 f[i]，f[0]=0。枚举上一刀 j，候选值为 f[j] + (s[i]−s[j]−L)²。即使用前缀和把段和查到 O(1)，仍要枚举平方级的切法。",
+      "Let s be prefix sums and f[i] the optimal cost for i items, with f[0]=0. A last cut at j costs f[j] + (s[i]−s[j]−L)². Constant-time sums still leave quadratically many candidates."
+    ],
+    [
+      "把上一刀画成平面上的点",
+      "Plot each possible cut"
+    ],
+    [
+      "展开平方。令 Xⱼ=s[j]，Yⱼ=f[j]+s[j]²，k=2(s[i]−L)。与 j 无关的项可以最后再加。每个候选点对应一条斜率 k 的直线，截距越低越好。",
+      "Expand the square. Set Xⱼ=s[j], Yⱼ=f[j]+s[j]² and k=2(s[i]−L). Add the term independent of j last. We want the lowest intercept of a line of slope k through a candidate."
+    ],
+    [
+      "从下往上平移这条直线，先碰到的一定在下凸壳上。新点从右边加入时，如果队尾三点的中间点在线段上或上方，它对任何斜率都不会严格更优，可以删掉。横坐标相同只留较低的点。",
+      "Raise the line from below. Its first contact is on the lower hull. On insertion discard a middle point on or above the chord of its neighbors. It cannot be strictly best. For equal x keep only the lower point."
+    ],
+    [
+      "f[i] = (s[i] − L)² + minⱼ (Yⱼ − kXⱼ)",
+      "f[i] = (s[i] − L)² + minⱼ (Yⱼ − kXⱼ)"
+    ],
+    [
+      "看 i=3 这一步。s[3]=6，k=4。候选 0 的截距是 0，候选 2 的截距是 10−4×3=−2。再加 4，得到 f[3]=2。",
+      "At i=3 we have s[3]=6 and k=4. Candidate 0 has intercept zero. Candidate 2 gives 10−4×3=−2. Add four to get f[3]=2."
+    ],
+    [
+      "为什么队首可以永久出队？",
+      "Why can the front be discarded?"
+    ],
+    [
+      "若右点已经不比左点差，继续增大 k 只会让右点的截距降得更快。非负输入保证 s 和 k 都不减，因此可以从队首弹掉左点。算出 f[i] 后再插入 i，避免选到空段。",
+      "Once the right point is no worse, a larger k only favors it further. Nonnegative inputs make s and k nondecreasing. Pop from the front, and insert i only after solving it to exclude empty segments."
+    ],
+    [
+      "输入 n L 和 n 个非负整数，输出最小代价。n ≤ 100000，保证前缀和、平方及 DP 值等中间量在有符号 64 位范围内。",
+      "Read n L and n nonnegative integers. Output the minimum cost. Assume n ≤ 100000 and all stored arithmetic fits signed 64-bit integers."
+    ],
+    [
+      "每个点至多入队一次、出队一次，时间与空间均为 O(n)。比较斜率用交叉乘法，并在乘法之前转成 __int128。若允许负数，不能继续假设队首单调。",
+      "Each point enters and leaves at most once. Time and space are O(n). Widen to __int128 before cross multiplication. Negative inputs break the monotonicity assumption."
+    ]
+  ],
+  "example": [
+    "取 [1,2]、[3]、[4]、[5]、[6]，总代价为 1+1+0+1+4 = 7。5 和 6 各自已超过目标 4，合并只会更贵。",
+    "The split [1,2], [3], [4], [5], [6] costs 1+1+0+1+4 = 7. Both 5 and 6 already exceed the target 4."
+  ]
+}
